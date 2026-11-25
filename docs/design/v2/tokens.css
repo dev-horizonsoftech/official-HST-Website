@@ -1,0 +1,770 @@
+/*
+ * Horizon Softech — design tokens v2 ("Framed Signal", evolves v1 "Ink & Horizon")
+ * Spec: docs/design/v2/direction.md, motion.md, components.md (hs-cdo, HS-026, 2026-11-24)
+ * Paste as the full body of src/app/globals.css. Only hs-cdo changes values here.
+ *
+ * Fonts (src/lib/fonts.ts, next/font/google, subsets ["latin"], display "swap"):
+ *   Newsreader       variable wght + opsz axis, style ["normal"]        variable "--font-newsreader"
+ *   Instrument_Sans  variable wght 400-700 + axes ["wdth"] (75-100)     variable "--font-instrument-sans"
+ * IBM Plex Mono is RETIRED. Labels use Instrument Sans at font-stretch 75% (condensed).
+ * Fallback if `axes: ["wdth"]` fails at build: keep IBM_Plex_Mono for --font-label and tell hs-cdo.
+ * Preload both families. Two families, no more.
+ *
+ * Light theme only. Ink and ember are SURFACES (panels, bands), not a dark mode.
+ * Do not add a prefers-color-scheme block.
+ */
+
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* 1. Brand tokens. Default Tailwind palette removed.                  */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-*: initial;
+
+  /* Neutrals (carried over from v1) */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-paper: #f7f5f0;          /* page background */
+  --color-surface: #ffffff;        /* cards, inputs, header pill, menu panel */
+  --color-stone: #eeebe4;          /* quiet panels, hover fills, nav current pill */
+  --color-ink: #10181f;            /* text, primary button, ink panels, footer */
+  --color-ink-hover: #26313a;      /* primary button hover */
+  --color-ink-raised: #18222b;     /* cards on ink */
+  --color-ink-soft: #36424c;       /* secondary text */
+  --color-ink-muted: #5a646d;      /* meta, help text, placeholders */
+  --color-line: #dcd8ce;           /* hairlines, card borders (decorative) */
+  --color-line-strong: #8b867b;    /* control borders (3:1 UI) */
+  --color-ink-line: #2c3640;       /* hairlines on ink */
+  --color-ink-text-muted: #a7b0b8; /* secondary text on ink */
+
+  /* Accent: ember, v2. Brighter and fill-capable. Text on ember is ALWAYS ink. */
+  --color-ember: #f25a1d;          /* fills: accent button, consultant door, markers, large numerals */
+  --color-ember-hover: #ff7a42;    /* accent button hover fill */
+  --color-ember-strong: #a13a12;   /* accent TEXT on light surfaces, focus ring on light */
+  --color-ember-soft: #f6e6dc;     /* badge fill, ::selection */
+  --color-ember-mark: #ffc9ab;     /* Highlight (one marked phrase per page) */
+  --color-ember-glow: #f2895a;     /* accent text and focus ring on ink */
+
+  /* Status */
+  --color-success: #1d6b44;
+  --color-success-soft: #e6f1eb;
+  --color-error: #b42318;
+  --color-error-soft: #fbeae8;
+
+  /* Families */
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* code only; no webfont */
+
+  /* Type scale. Fluid values are exact at 375px and 1280px and clamp outside. */
+  --text-display: clamp(2.75rem, 1.4033rem + 5.7459vw, 6rem);        /* 44 -> 96px  serif 500  hero h1 */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 500;
+
+  --text-h1: clamp(2.375rem, 1.5981rem + 3.3149vw, 4.25rem);           /* 38 -> 68px  serif 500  page h1 */
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 500;
+
+  --text-h2: clamp(1.875rem, 1.3052rem + 2.4309vw, 3.25rem);           /* 30 -> 52px  serif 500  section h2 */
+  --text-h2--line-height: 1.06;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 500;
+
+  --text-statement: clamp(1.875rem, 1.0981rem + 3.3149vw, 3.75rem);    /* 30 -> 60px  serif 400  StatementPin */
+  --text-statement--line-height: 1.12;
+  --text-statement--letter-spacing: -0.02em;
+  --text-statement--font-weight: 400;
+
+  --text-numeral: clamp(3.5rem, 2.0497rem + 6.1878vw, 7rem);           /* 56 -> 112px serif 400  ProcessSteps numerals */
+  --text-numeral--line-height: 0.9;
+  --text-numeral--letter-spacing: -0.04em;
+  --text-numeral--font-weight: 400;
+
+  --text-title: clamp(1.375rem, 1.1678rem + 0.884vw, 1.875rem);        /* 22 -> 30px  serif 500  card, door, industry titles */
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 500;
+
+  --text-h3: clamp(1.25rem, 1.1464rem + 0.442vw, 1.5rem);              /* 20 -> 24px  sans 600   job titles, step titles */
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+
+  --text-h4: 1.125rem;                                                  /* 18px sans 600 FAQ questions */
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: -0.005em;
+  --text-h4--font-weight: 600;
+
+  --text-menu: 1.75rem;                                                 /* 28px serif 500 mobile menu links */
+  --text-menu--line-height: 1.1;
+  --text-menu--letter-spacing: -0.015em;
+  --text-menu--font-weight: 500;
+
+  --text-lead: clamp(1.125rem, 1.0473rem + 0.3315vw, 1.3125rem);       /* 18 -> 21px */
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.005em;
+  --text-lead--font-weight: 400;
+
+  --text-body: 1.0625rem;                                               /* 17px */
+  --text-body--line-height: 1.65;
+  --text-body--font-weight: 400;
+
+  --text-ui: 0.9375rem;                                                 /* 15px buttons, nav, arrow links. Replaces text-[0.9375rem] */
+  --text-ui--line-height: 1.2;
+  --text-ui--letter-spacing: -0.005em;
+  --text-ui--font-weight: 500;
+
+  --text-small: 0.875rem;                                               /* 14px help, footer links */
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+
+  --text-label: 0.875rem;                                               /* 14px condensed 600, normal case: FactRows labels, filter group names */
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.005em;
+  --text-label--font-weight: 600;
+
+  --text-eyebrow: 0.8125rem;                                            /* 13px condensed 600 UPPERCASE */
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 600;
+
+  --text-meta: 0.875rem;                                                /* 14px condensed 500 tabular: dates, job IDs, locations */
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: 0.01em;
+  --text-meta--font-weight: 500;
+
+  /* Spacing: 4px base. Named rhythm tokens. */
+  --spacing: 0.25rem;
+  --spacing-gutter: clamp(1rem, 0.3785rem + 2.6519vw, 2.5rem);         /* 16 -> 40px page side padding */
+  --spacing-frame: clamp(0.5rem, 0.2928rem + 0.884vw, 1rem);           /* 8 -> 16px inset of framed panels */
+  --spacing-section: clamp(4.5rem, 2.8425rem + 7.0718vw, 8.5rem);      /* 72 -> 136px */
+  --spacing-section-sm: clamp(3.5rem, 2.4641rem + 4.4199vw, 6rem);     /* 56 -> 96px */
+  --spacing-header: 3.5rem;                                            /* 56px pill height < lg */
+  --spacing-header-lg: 3.75rem;                                        /* 60px pill height >= lg */
+  --spacing-header-top: calc(var(--spacing-frame) + 0.5rem);           /* 16 -> 24px pill distance from top */
+  --spacing-header-offset: calc(var(--spacing-header-top) + var(--header-h) + 1.5rem); /* 96 -> 108px: content start under the pill */
+  --spacing-ask-bar: 4.5rem;                                           /* 72px mobile StickyAsk bar incl. padding */
+
+  /* Containers */
+  --container-page: 80rem;     /* 1280px content */
+  --container-narrow: 56rem;   /* 896px forms, FAQ */
+  --container-prose: 40rem;    /* 640px long-form (about 68ch at 17px) */
+  --container-measure: 36rem;  /* 576px leads */
+  --container-pill: 83rem;     /* 1328px header pill max width */
+
+  /* Radii: v2 moves from near-square to soft panels. */
+  --radius-xs: 0.25rem;        /* 4px checkboxes, focus on tiny items */
+  --radius-sm: 0.5rem;         /* 8px tooltips, Highlight none (square) */
+  --radius-md: 0.75rem;        /* 12px inputs, selects, textarea (shadcn default) */
+  --radius-lg: 1rem;           /* 16px cards: ServiceCard, JobCard, aside, EmptyState */
+  --radius-xl: 1.5rem;         /* 24px mobile menu panel, dialogs, filter sheet */
+  --radius-panel: clamp(1.25rem, 0.9392rem + 1.326vw, 2rem); /* 20 -> 32px framed panels: hero, DarkBand, CtaBand, doors, footer top */
+  --radius-full: 9999px;       /* buttons, header pill, chips, search bar, markers */
+
+  /* Shadows: only on floating objects. */
+  --shadow-xs: 0 1px 0 rgb(16 24 31 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 31 / 0.06);
+  --shadow-float: 0 1px 2px rgb(16 24 31 / 0.06), 0 12px 32px -16px rgb(16 24 31 / 0.28); /* header pill after scroll, StickyAsk bar */
+  --shadow-lg: 0 32px 64px -24px rgb(16 24 31 / 0.45);                                   /* hero pipeline card, menu panel, dialogs */
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* reveals, draws: fast start, long tail, no overshoot */
+  --ease-snap: cubic-bezier(0.25, 1, 0.5, 1);      /* hover, press, menu open */
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);        /* exits only */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* sheet slide */
+  /* Card entrance spring: damping 0.8, peak overshoot 1.5% of travel, settled at 100%. */
+  --ease-spring: linear(0, 0.079, 0.249, 0.438, 0.61, 0.749, 0.852, 0.923, 0.969, 0.996, 1.009, 1.014, 1.015, 1.013, 1.01, 1.008, 1.005, 1.003, 1.002, 1.001, 1);
+
+  /* Load-time CSS animations (server-rendered, no JS) */
+  --animate-hf-draw: hf-draw 900ms var(--ease-out) both;
+  --animate-hf-marker: hf-marker 400ms var(--ease-out) both;
+  --animate-hf-plumb: hf-plumb 600ms var(--ease-out) both;
+
+  @keyframes hf-draw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes hf-marker {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes hf-plumb {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Semantic variables (shadcn names) and motion tokens.             */
+/* ------------------------------------------------------------------ */
+:root {
+  --header-h: var(--spacing-header);
+
+  --background: #f7f5f0;
+  --foreground: #10181f;
+  --card: #ffffff;
+  --card-foreground: #10181f;
+  --popover: #ffffff;
+  --popover-foreground: #10181f;
+  --primary: #10181f;
+  --primary-foreground: #f7f5f0;
+  --primary-hover: #26313a;
+  --secondary: #eeebe4;
+  --secondary-foreground: #10181f;
+  --muted: #eeebe4;
+  --muted-foreground: #5a646d;
+  --accent: #eeebe4;               /* shadcn "accent" = hover fill, NOT the brand accent */
+  --accent-foreground: #10181f;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #dcd8ce;
+  --input: #8b867b;
+  --ring: #a13a12;
+  --radius: 0.75rem;
+
+  /* Brand accent semantics that flip per surface */
+  --signal: #f25a1d;               /* fills, markers, large numerals (>= 24px) */
+  --signal-fill-foreground: #10181f;
+  --signal-text: #a13a12;          /* accent text under 24px */
+  --text-soft: #36424c;
+  --rule-strong: #10181f;          /* opening rule of FactRows, ruled lists */
+
+  /* Motion: durations */
+  --dur-instant: 120ms;            /* color, border, underline, press */
+  --dur-fast: 200ms;               /* arrow nudge, icon rotate, FAQ fade */
+  --dur-base: 320ms;               /* label roll, arrow-circle rotate, StickyAsk bar, card hover inversion */
+  --dur-panel: 280ms;              /* menu panel open */
+  --dur-reveal: 700ms;             /* block reveal, word reveal per word */
+  --dur-card: 640ms;               /* card entrance (spring) */
+  --dur-draw: 1200ms;              /* self-drawing line, Highlight wipe 600ms = half */
+
+  /* Motion: stagger steps */
+  --stagger-word: 30ms;            /* per word, capped at 12 words */
+  --stagger-item: 80ms;            /* per card or row, capped at 6 items */
+  --stagger-menu: 40ms;            /* mobile menu links */
+
+  /* Motion: distances */
+  --reveal-y: 1rem;                /* 16px block reveal */
+  --reveal-y-card: 1.5rem;         /* 24px card entrance */
+  --reveal-scale-card: 0.97;
+  --reveal-y-word: 0.35em;         /* word reveal, relative to type size */
+
+  /* Motion: scroll distances (scroll-linked scenes) */
+  --hero-dwell: 40svh;             /* HeroFramed: scroll spent opening the frame before the curtain arrives */
+  --hero-open-scale: 1.08;         /* scale at which the 8-16px inset and 20-32px corners leave every viewport >= 375px */
+  --hero-lift: -18svh;             /* hero content travel while it fades */
+  --track-statement: 200svh;       /* StatementPin track: 100svh stage + 100svh of pinned travel */
+  --track-statement-sm: 170svh;    /* < 768px: 70svh of pinned travel */
+  --panel-rise-scale: 0.96;        /* DarkBand / CtaBand entering */
+  --media-grow-scale: 0.92;        /* HeroCentered media panel at rest */
+  --stack-peek: 1rem;              /* StackingCards: each card sits 16px lower than the one beneath */
+}
+
+@media (min-width: 64rem) {
+  :root { --header-h: var(--spacing-header-lg); }
+}
+
+.surface-stone {
+  --background: #eeebe4;
+  --card: #ffffff;
+  --muted: #f7f5f0;
+  --accent: #f7f5f0;
+  --signal-text: #a13a12;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.surface-ink {
+  --background: #10181f;
+  --foreground: #f7f5f0;
+  --card: #18222b;
+  --card-foreground: #f7f5f0;
+  --primary: #f7f5f0;
+  --primary-foreground: #10181f;
+  --primary-hover: #e4e0d6;
+  --secondary: #18222b;
+  --secondary-foreground: #f7f5f0;
+  --muted: #18222b;
+  --muted-foreground: #a7b0b8;
+  --accent: #18222b;
+  --accent-foreground: #f7f5f0;
+  --border: #2c3640;
+  --input: #a7b0b8;
+  --ring: #f2895a;
+  --signal: #f25a1d;
+  --signal-text: #f2895a;
+  --text-soft: #a7b0b8;
+  --rule-strong: #f7f5f0;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Ember surface: ONE per page at most (consultant door or CtaBand variant). Ink text only. */
+.surface-ember {
+  --background: #f25a1d;
+  --foreground: #10181f;
+  --card: #ffffff;
+  --card-foreground: #10181f;
+  --primary: #10181f;
+  --primary-foreground: #f7f5f0;
+  --primary-hover: #26313a;
+  --muted-foreground: #10181f;
+  --border: rgb(16 24 31 / 0.25);
+  --input: #10181f;
+  --ring: #10181f;
+  --signal: #10181f;
+  --signal-text: #10181f;
+  --text-soft: #10181f;
+  --rule-strong: #10181f;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-text: var(--signal-text);
+  --color-signal-fill-foreground: var(--signal-fill-foreground);
+  --color-soft: var(--text-soft);
+  --color-rule: var(--rule-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Base element styles                                              */
+/* ------------------------------------------------------------------ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--spacing-header-offset) + 0.5rem);
+  }
+
+  /* Mobile StickyAsk bar is visible: keep focused fields clear of it (WCAG 2.4.11). */
+  html:has([data-ask-bar][data-visible="true"]) {
+    scroll-padding-bottom: calc(var(--spacing-ask-bar) + 1rem);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip; /* clip, not hidden: sticky keeps working; contains the hero's 1.08 scale */
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: var(--text-h1--letter-spacing); }
+  h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); letter-spacing: var(--text-h2--letter-spacing); }
+  h3 { font-family: var(--font-sans); font-size: var(--text-h3); line-height: var(--text-h3--line-height); letter-spacing: var(--text-h3--letter-spacing); font-weight: 600; text-wrap: balance; }
+  h4 { font-family: var(--font-sans); font-size: var(--text-h4); line-height: var(--text-h4--line-height); letter-spacing: var(--text-h4--letter-spacing); font-weight: 600; }
+  p { text-wrap: pretty; }
+
+  :where(p, li, dd) > a:not([class]) {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-thickness var(--dur-instant) var(--ease-snap);
+  }
+  :where(p, li, dd) > a:not([class]):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-ember-soft);
+    color: var(--color-ink);
+  }
+  .surface-ink ::selection {
+    background-color: var(--color-ember-glow);
+    color: var(--color-ink);
+  }
+
+  /* Focus ring: one rule for every interactive element. Never removed. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  :where(input, textarea, select):focus-visible {
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .skip-link {
+    position: fixed;
+    left: var(--spacing-gutter);
+    top: var(--spacing-header-top);
+    z-index: 100;
+    transform: translateY(-200%);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-ui);
+    font-weight: 500;
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Split words (TextReveal, StatementPin) must be inline-block in every state: no layout shift on reveal. */
+  [data-word] {
+    display: inline-block;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Utilities                                                        */
+/* ------------------------------------------------------------------ */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-stretch: 75%;
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  font-weight: var(--text-eyebrow--font-weight);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+@utility label {
+  font-family: var(--font-sans);
+  font-stretch: 75%;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+}
+
+@utility meta {
+  font-family: var(--font-sans);
+  font-stretch: 75%;
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  letter-spacing: var(--text-meta--letter-spacing);
+  font-weight: var(--text-meta--font-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--muted-foreground);
+}
+
+@utility text-display-face {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+@utility tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Framed panel: inset from the viewport edge by --spacing-frame, rounded --radius-panel. */
+@utility panel-frame {
+  margin-inline: var(--spacing-frame);
+  border-radius: var(--radius-panel);
+  overflow: clip;
+}
+
+/* Page content that starts under the floating header pill. */
+@utility pt-under-header {
+  padding-top: var(--spacing-header-offset);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Reveal system (motion.md §2). No JS = visible. Reduced = visible. */
+/*    RevealObserver sets html[data-reveal-ready] after marking what is  */
+/*    already on screen; only content below the fold is ever hidden.     */
+/* ------------------------------------------------------------------ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Block reveal */
+  html[data-reveal-ready] [data-reveal="up"]:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y), 0);
+  }
+  [data-reveal="up"][data-revealed] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+
+  /* Card and row entrance, staggered */
+  html[data-reveal-ready] [data-reveal="group"]:not([data-revealed]) [data-reveal-item] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y-card), 0) scale(var(--reveal-scale-card));
+  }
+  [data-reveal="group"][data-revealed] [data-reveal-item] {
+    transition:
+      opacity calc(var(--dur-card) * 0.6) var(--ease-out),
+      transform var(--dur-card) var(--ease-spring);
+    transition-delay: calc(min(var(--i, 0), 5) * var(--stagger-item) + var(--d, 0) * 1ms);
+  }
+
+  /* Word reveal (section h2 only) */
+  html[data-reveal-ready] [data-reveal="words"]:not([data-revealed]) [data-word] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y-word), 0);
+  }
+  [data-reveal="words"][data-revealed] [data-word] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(min(var(--w, 0), 12) * var(--stagger-word));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Load-time draws (CSS animations, once).                          */
+/* ------------------------------------------------------------------ */
+/* Self-drawing line (Schematic variant "path"). SVG path needs pathLength="1". */
+[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+[data-draw-marker] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Highlight wipe: background-size, one phrase, once. */
+[data-mark] {
+  background-image: linear-gradient(var(--color-ember-mark), var(--color-ember-mark));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-draw] {
+    animation: hs-draw var(--dur-draw) var(--ease-out) 200ms both;
+  }
+  [data-draw-marker] {
+    animation: hs-pop 400ms var(--ease-spring) 1200ms both;
+  }
+  [data-mark="load"] {
+    animation: hs-mark calc(var(--dur-draw) / 2) var(--ease-out) 300ms both;
+  }
+  [data-reveal][data-revealed] [data-mark="reveal"],
+  [data-mark="reveal"][data-revealed] {
+    animation: hs-mark calc(var(--dur-draw) / 2) var(--ease-out) 250ms both;
+  }
+}
+
+@keyframes hs-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hs-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes hs-mark {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Scroll-linked scenes (motion.md §3). CSS scroll-driven only.     */
+/*    Unsupported browsers and reduced motion get the static layout.   */
+/* ------------------------------------------------------------------ */
+@keyframes hs-hero-open {
+  from { transform: scale(1); }
+  to { transform: scale(var(--hero-open-scale)); }
+}
+@keyframes hs-hero-lift {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, var(--hero-lift), 0); }
+}
+@keyframes hs-word-on {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+@keyframes hs-panel-rise {
+  from { transform: scale(var(--panel-rise-scale)); }
+  to { transform: scale(1); }
+}
+@keyframes hs-media-grow {
+  from { transform: scale(var(--media-grow-scale)); }
+  to { transform: scale(1); }
+}
+@keyframes hs-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Header pill: shadow layer fades in over the first 48px of scroll. Fallback: hairline border only. */
+[data-header-pill]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  [data-header-pill]::after {
+    animation: hs-fade-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 48px;
+  }
+}
+
+/* Curtain: the section that slides over the pinned hero. Always opaque. */
+[data-curtain] {
+  position: relative;
+  z-index: 1;
+  background-color: var(--color-paper);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+[data-hero-stage] {
+  position: relative;
+  z-index: 0;
+}
+[data-hero-dwell] {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 43.75rem) {
+  /* Pinning (pure CSS sticky): the curtain covers the hero in every browser that supports sticky. */
+  [data-hero-stage] {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 43.75rem) {
+    [data-hero-dwell] {
+      height: var(--hero-dwell);
+    }
+    [data-hero-frame] {
+      transform-origin: 50% 50%;
+      animation: hs-hero-open linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--hero-dwell);
+    }
+    [data-hero-content] {
+      animation: hs-hero-lift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px calc(var(--hero-dwell) * 0.85);
+    }
+  }
+}
+
+/* StatementPin: stage pins inside a tall track; each word lights in turn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-statement-track] {
+      height: var(--track-statement-sm);
+      view-timeline: --statement block;
+    }
+    [data-statement-stage] {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    [data-statement-word] {
+      animation: hs-word-on linear both;
+      animation-timeline: --statement;
+      animation-range:
+        contain calc(var(--i) / var(--n) * 60%)
+        contain calc(var(--i) / var(--n) * 60% + 15%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    [data-statement-track] {
+      height: var(--track-statement);
+    }
+  }
+}
+
+/* Panel rise: DarkBand and CtaBand scale 0.96 -> 1 as they enter. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-rise] {
+      animation: hs-panel-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    [data-media-grow] {
+      animation: hs-media-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+/* StackingCards: pure CSS sticky, desktop and tall viewports only. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 43.75rem) {
+  [data-stack-card] {
+    position: sticky;
+    top: calc(var(--spacing-header-offset) + var(--i, 0) * var(--stack-peek));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Reduced motion: final state, no movement. Color fades may stay.  */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion="transform"] {
+    transition-property: color, background-color, border-color, text-decoration-color, opacity !important;
+  }
+}
