@@ -44,7 +44,9 @@ Layout: page gutter 60px; framed panels inset 20px from the viewport (1400 wide 
 | Body, nav links, button label | 15 / 22.5 | 600 | -0.45px |
 | Small, chips, labels | 13 / 19.5 | 600 | -0.325px |
 
-Headings are weight 400 with -0.04em tracking; running text is weight 600 with about -0.03em. Two-tone headings: first part #242424, second part #616161, same size and weight. Fraunces, Geist, Geist Mono, Instrument Sans and Newsreader all leave `fonts.ts`. Scale the large sizes down for 390 as the reference does (research file, section 6).
+**Correction after a second measurement (2026-11-25): the weights in the table above are the reported `font-weight`, not what renders.** The reference sets the variable axis directly. True values: headings at 80, 45, 30 and 20px and the footer wordmark render at **weight 585** with `font-feature-settings: "liga" 0, "ss01"`; the 120px display renders at **weight 500** with the same features (the large rating figure at 575); running text at 15, 17, 20, 25, 30 and 60px is weight 600 with `"ss01"`; 13px text is weight 600 with features normal; 12px and 11px labels are weight 700. The hero lead is 20/27 weight 600, tracking -0.6px, 400px wide. Use the tokens, which carry these; do not set `font-normal` on a heading.
+
+Headings have -0.04em tracking; running text about -0.03em. Two-tone headings: first part #242424, second part #616161, same size and weight. Fraunces, Geist, Geist Mono, Instrument Sans and Newsreader all leave `fonts.ts`. Scale the large sizes down for 390 as the reference does (research file, section 6).
 
 ## 3. Primitives
 
