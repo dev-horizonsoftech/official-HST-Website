@@ -8,7 +8,7 @@ export const about = {
   meta: {
     title: "About Horizon Softech | Technology Consulting",
     description:
-      "Horizon Softech is a technology consulting firm in Troy, Michigan, with roots in staffing and software delivery. How we work and what we will not do.",
+      "Horizon Softech is a technology consulting firm with roots in staffing and software delivery. How we work and what we will not do.",
     path: "/about",
   } satisfies PageMeta,
 
@@ -86,6 +86,8 @@ export const about = {
           fromFact(company.headquarters, (address) => `${formatAddress(address)}. `),
           "Client work, consulting and delivery leadership.",
         ],
+        // The title states the city, and docs/content-source.md asks whether this is still the office.
+        confirm: company.headquarters.confirm,
       },
       {
         title: "India",

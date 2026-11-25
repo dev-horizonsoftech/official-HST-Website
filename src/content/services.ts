@@ -491,7 +491,7 @@ export const services: readonly Service[] = [
     meta: {
       title: "IT Staffing and Technology Talent | Horizon Softech",
       description:
-        "Contract, contract-to-hire and direct placement of technology professionals, screened by people who have done the work. Troy, Michigan.",
+        "Contract, contract-to-hire and direct placement of technology professionals, screened by people who have done the work.",
       path: "/services/talent-staffing",
     },
     h1: "Engineers on your team, screened by people who have done the job",
@@ -607,6 +607,14 @@ export const servicesIndex = {
     heading: "Not sure which one you need?",
     body: "Most clients start with a conversation, not a service. Tell us the problem and we will say which part of this list fits, including when the answer is that you do not need us." satisfies RichText,
     cta: bookACall,
+  },
+} as const;
+
+/** Shared labels on every service detail page (docs/design/pages.md section 6). */
+export const serviceDetail = {
+  related: {
+    id: "related",
+    heading: "Related services",
   },
 } as const;
 

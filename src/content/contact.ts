@@ -7,7 +7,7 @@ export const contact = {
   meta: {
     title: "Contact Horizon Softech | Book a Call",
     description:
-      "Tell Horizon Softech what you are trying to fix. A person who does this work reads every request and replies within one business day.",
+      "Tell Horizon Softech what you are trying to fix. A person who does this work reads every request.",
     path: "/contact",
   } satisfies PageMeta,
 
@@ -50,6 +50,21 @@ export const contact = {
       fromFact(company.email, (email) => `, or email ${email}`),
       ".",
     ] satisfies RichText,
+    /**
+     * Shown when the note is valid but form delivery is not switched on yet
+     * (src/lib/forms/deliver.ts). Engineer-drafted, pending hs-cmo review.
+     */
+    notLive: [
+      "Our contact form is not switched on yet, so your note has not been sent.",
+      fromFact(company.email, (email) => ` Please email ${email} instead.`),
+    ] satisfies RichText,
+    /** mailto: fallback under the error and not-live messages; renders only once the address is confirmed. */
+    directEmail: {
+      label: company.email,
+      href: fromFact(company.email, (email) => `mailto:${email}`),
+    },
+    /** Engineer-drafted (design pages.md 9: success panel link), pending hs-cmo review. */
+    successLink: { label: "Back to home", href: "/" } satisfies Link,
     consent: {
       text: "We use your details only to reply to you. See our",
       link: { label: "Privacy Policy", href: "/privacy" } satisfies Link,

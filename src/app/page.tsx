@@ -2,7 +2,9 @@ import { home } from "@/content/home";
 import { services, servicesIndex } from "@/content/services";
 import { isShown } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
+import { organizationJsonLd } from "@/lib/seo";
 import { Section } from "@/components/layout/Section";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import {
   CtaBand,
@@ -27,6 +29,9 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Organization structured data for the site root: confirmed company facts only (HS-019). */}
+      <JsonLd data={organizationJsonLd()} />
+
       <Hero
         title={hero.title}
         lead={hero.lead}

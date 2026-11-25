@@ -14,7 +14,7 @@ export const careers = {
   meta: {
     title: "Careers at Horizon Softech | Engineering Roles",
     description:
-      "Work on real client systems at Horizon Softech in Troy, Michigan. See open roles or send us a general application.",
+      "Work on real client systems at Horizon Softech. See open roles or send us a general application.",
     path: "/careers",
   } satisfies PageMeta,
 
@@ -65,6 +65,8 @@ export const careers = {
       body: "We hire as client work comes in, so roles open and close. Send a general application and we will read it when one fits.",
       action: { label: "Send a general application", href: "#apply" } satisfies Link,
     },
+    /** JobCard link to the form (no per-role pages at launch). Engineer-drafted, pending hs-cmo review. */
+    applyLink: { label: "Apply for this role", href: "#apply" } satisfies Link,
   },
 
   /** Form copy for ApplicationForm (built in a later ticket). */
@@ -76,16 +78,19 @@ export const careers = {
       { value: " A person at Horizon reads every application.", confirm: "owner of applications" },
     ] satisfies RichText,
     fields: {
-      name: { label: "Name" },
-      email: { label: "Email" },
+      /** `error` messages below are engineer-drafted (docs/copy/careers.md has none), pending hs-cmo review. */
+      name: { label: "Name", error: "Please enter your name." },
+      email: { label: "Email", error: "Please enter your email address." },
       phone: { label: "Phone", optional: true },
       link: { label: "Link to your LinkedIn profile or portfolio", optional: true },
+      /** Shown only when roles are open. Engineer-drafted, pending hs-cmo review. */
+      role: { label: "Role", optional: true, generalOption: "General application" },
       resume: {
         label: "Resume",
         help: "PDF or Word, optional if a link is given",
         confirm: "file size limit and storage, with the privacy review",
       },
-      message: { label: "What kind of work do you want to do?" },
+      message: { label: "What kind of work do you want to do?", error: "Please tell us what kind of work you want to do." },
     },
     submitLabel: "Send application",
     success: {
@@ -100,6 +105,21 @@ export const careers = {
       fromFact(company.careersEmail, (email) => `, or email ${email}`),
       ".",
     ] satisfies RichText,
+    /**
+     * Shown when the application is valid but form delivery is not switched on
+     * yet (src/lib/forms/deliver.ts). Engineer-drafted, pending hs-cmo review.
+     */
+    notLive: [
+      "Online applications are not switched on yet, so your application has not been sent.",
+      fromFact(company.careersEmail, (email) => ` Please email it to ${email} instead.`),
+    ] satisfies RichText,
+    /** mailto: fallback under the error and not-live messages; renders only once the address is confirmed. */
+    directEmail: {
+      label: company.careersEmail,
+      href: fromFact(company.careersEmail, (email) => `mailto:${email}`),
+    },
+    /** Engineer-drafted (design pages.md 9: success panel link), pending hs-cmo review. */
+    successLink: { label: "Back to home", href: "/" } satisfies Link,
     consent: {
       text: "By sending this you agree to our",
       link: { label: "Privacy Policy", href: "/privacy" } satisfies Link,

@@ -22,6 +22,13 @@ export const rootMetadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+/**
+ * The site-wide Open Graph card (src/app/opengraph-image.tsx). A page-level
+ * `openGraph` object replaces the root's file-based image, so every page names
+ * it explicitly; Home keeps the file-based one from its own segment.
+ */
+const SHARE_IMAGE = "/opengraph-image";
+
 type BuildMetadataOptions = {
   /** Set true for pages that must stay out of search (drafts, error pages). */
   noIndex?: boolean;
@@ -45,11 +52,13 @@ export function buildMetadata(meta: PageMeta, options: BuildMetadataOptions = {}
       siteName: company.name,
       locale: company.locale,
       type: "website",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: meta.title,
       description: meta.description,
+      images: [SHARE_IMAGE],
     },
     ...(options.noIndex ? { robots: { index: false, follow: true } } : {}),
   };
