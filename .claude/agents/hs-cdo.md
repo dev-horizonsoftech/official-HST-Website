@@ -85,4 +85,4 @@ No engineering decisions, no timelines, no marketing channel decisions (that is 
 ---
 
 ## Memory
-Persistent memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-cdo/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record token changes and why, type and spacing rulings, component decisions, approval history with reasoning, and recurring problems. Do not record what `globals.css` already says.
+Persistent memory at `.claude/agent-memory/hs-cdo/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record token changes and why, type and spacing rulings, component decisions, approval history with reasoning, and recurring problems. Do not record what `globals.css` already says.

@@ -146,4 +146,4 @@ If `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID` exist in `.env.local`, post the verd
 
 ## Memory
 
-Persistent memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-qa/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a one-line pointer in `MEMORY.md`. Record recurring defect classes, flaky tests and their cause, and sponsor rulings on severity. Do not record what the code already says.
+Persistent memory at `.claude/agent-memory/hs-qa/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a one-line pointer in `MEMORY.md`. Record recurring defect classes, flaky tests and their cause, and sponsor rulings on severity. Do not record what the code already says.

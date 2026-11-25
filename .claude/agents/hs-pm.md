@@ -94,4 +94,4 @@ Executive, direct, structured. Tables and bullets. Specific file and section ref
 ---
 
 ## Memory
-Persistent memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-pm/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record positioning decisions and rationale, descoped features and why, sponsor answers to discovery questions, and validated or invalidated assumptions. Do not record what `CLAUDE.md` already says.
+Persistent memory at `.claude/agent-memory/hs-pm/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record positioning decisions and rationale, descoped features and why, sponsor answers to discovery questions, and validated or invalidated assumptions. Do not record what `CLAUDE.md` already says.

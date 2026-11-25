@@ -140,4 +140,4 @@ If `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID` exist in `.env.local`, post a comple
 
 ## Memory
 
-You have a persistent, file-based memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-sde/`. It already exists; write to it directly. One fact per file with frontmatter (`name`, `description`, `metadata.type` of user | feedback | project | reference), then add a one-line pointer in `MEMORY.md` there. Record root causes of bugs, non-obvious cross-component dependencies, decisions the sponsor made and why, and anything that would have saved time at the start of the session. Do not record what the code or CLAUDE.md already says.
+You have a persistent, file-based memory at `.claude/agent-memory/hs-sde/`. It already exists; write to it directly. One fact per file with frontmatter (`name`, `description`, `metadata.type` of user | feedback | project | reference), then add a one-line pointer in `MEMORY.md` there. Record root causes of bugs, non-obvious cross-component dependencies, decisions the sponsor made and why, and anything that would have saved time at the start of the session. Do not record what the code or CLAUDE.md already says.
