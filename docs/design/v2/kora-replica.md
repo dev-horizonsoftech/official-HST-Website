@@ -74,6 +74,21 @@ Same order and construction as the reference. Words come from `docs/copy-v2/home
 | 6 | Final CTA: photo panel inset 20px with h2 left and a glass form right | Same | h2 "Hiring, or looking? Start here." is already used above, so use the request-talent form's own heading; glass form = the request-talent short form (existing schema and action), with chips for engagement model |
 | 7 | Footer: green floods in behind a cream card 1190 wide, link columns, giant fitted wordmark | Same | Nav columns and legal bar from `nav.ts`, the EEO line, giant "horizon" wordmark in green |
 
+### 4a. The reference's remaining sections (added 2026-11-25)
+
+Sponsor, verbatim, after reading the image caveat: "we can use the same photos without any issue. Its not a full time project we are just trying to make a mini project for sample. So please go ahead and build the exact one." So the page carries every section of the reference, in the reference's order. Where Horizon has no real content for a slot, it holds **sample content that reads as sample** ("Sample client quote. Replace with a real, approved quote.", "Client name", "00", "Sample metric"), stored with a `confirm: "sample content"` note so it shows only in review mode and never in a production build.
+
+| Reference section (after the green panel) | Ours | Content |
+|---|---|---|
+| Testimonials: photo panel with the 120px title overlapping it, glass quote card, rating figure; three-card testimonial accordion; four-column stat band; founder row with a dark pill | Same construction | Title "Testimonials"; sample quote cards; sample stat band; the founder row becomes one line from the copy with the dark pill "Request talent" |
+| Case-study bento in a cream frame: title, three meta rows, two stat tiles, tag chips, mini quote, image, full-width green button | Same construction, as a featured role | A role flagged as featured: title, meta rows Location / Engagement / Duration, tiles for pay range and posted date, skill chips, image, button "View role". With no real role it shows the sample job from `preview-content.ts` in review mode only |
+| Charcoal panel inset 20px: h2, selector cards left, detail tile right with a large figure, cream pill, checklist | Same construction, as skill areas | h2 "IT skill areas we recruit for"; selector = skill areas; detail = the area's name, one line, the roles covered as the checklist, cream pill "Request talent" |
+| Insights: title, lead, dark pill, two tall image cards with tag, date and title over the photo | Same construction, as resources | Title "Resources."; cards "Job seeker FAQ" and "Fraud alert" linking to those pages |
+
+Order on the page: comparison, three ways to hire, process, green panel, testimonials, featured role, skill panel, FAQ, resources, final CTA, footer.
+
+**Images, revised.** By the sponsor's decision the reference's images are used as they are: hot-linked from their original URLs in every build, through `MediaSlot`, switched by one constant `useReferenceImages` in `src/content/media.ts` (true). Nothing is downloaded into the repo. If the site is ever published as Horizon's real site, that constant goes to false and licensed files replace them. Extra slots: `testimonials` `F1UsC3Qy2MBxr7spZdOv8SWIZpQ.jpg`; `featured` `qWS4BiNWHU6BsV03nquz3LOXcM.jpeg`; `resource-1` `ZUKAuHzqrTMon49eyQdZ9vuSDfY.jpeg`; `resource-2` `IXWqaCHPbvPQKcyZ9Mch2cWh9hU.jpg`. The paragraph in section 6 about development-only use and the production test is replaced by this.
+
 The solutions teaser sits as one line with a link between sections 3 and 4. "Latest roles" appears between 2 and 3 only when three or more roles are open. "Where to find us" rows go in the footer card when confirmed.
 
 ## 5. Motion
