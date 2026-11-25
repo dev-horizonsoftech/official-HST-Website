@@ -65,7 +65,12 @@ type ErrorSummaryProps = {
   ref?: Ref<HTMLDivElement>;
 };
 
-/** "Check {n} fields" box at the top of the form, linking to each invalid field. */
+/**
+ * "Check {n} fields" box at the top of the form, linking to each invalid field.
+ * role="group", not "alert": focus moves here after a failed submit and that
+ * focus is what announces it. An alert would also fire on render, so screen
+ * readers would read the summary twice; the group gives the box its name.
+ */
 export function ErrorSummary({ errors, fields, copy, ref }: ErrorSummaryProps) {
   const invalid = fields.filter((field) => errors[field.name]);
   if (invalid.length === 0) return null;
@@ -75,6 +80,7 @@ export function ErrorSummary({ errors, fields, copy, ref }: ErrorSummaryProps) {
     <div
       ref={ref}
       tabIndex={-1}
+      role="group"
       aria-labelledby="form-error-summary-title"
       className="rounded-lg border border-error bg-error-soft p-6 text-small text-foreground"
     >

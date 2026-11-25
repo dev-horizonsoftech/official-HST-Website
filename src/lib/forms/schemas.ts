@@ -131,7 +131,8 @@ export const applicationSchema = z
 export type ApplicationSubmission = Omit<z.output<typeof applicationSchema>, "website" | "elapsedMs">;
 
 /** Fields that only exist to catch bots. */
-const spamFields = new Set(["website", "elapsedMs"]);
+const honeypotField = "website";
+const spamFields = new Set([honeypotField, "elapsedMs"]);
 
 export type ParseResult<Data, Field extends string> =
   | { ok: true; data: Data }
@@ -140,8 +141,8 @@ export type ParseResult<Data, Field extends string> =
 
 /**
  * Validates raw form values. Returns the first error code per field, or
- * `spam` when the honeypot or timing check failed (no field errors are
- * returned then, so a bot learns nothing).
+ * `spam` when the honeypot is filled (always, so a bot learns nothing) or when
+ * the timing check failed and no field has an error.
  */
 export function parseContact(raw: Record<string, unknown>): ParseResult<ContactSubmission, ContactField> {
   const result = contactSchema.safeParse(raw);
@@ -163,12 +164,22 @@ function toErrors<Field extends string>(
   issues: readonly z.core.$ZodIssue[],
 ): { ok: false; spam: true } | { ok: false; spam: false; errors: Partial<Record<Field, ErrorCode>> } {
   const errors: Partial<Record<Field, ErrorCode>> = {};
+  let tooFast = false;
   for (const issue of issues) {
     const field = String(issue.path[0] ?? "");
-    if (spamFields.has(field)) return { ok: false, spam: true };
+    // A filled honeypot is a bot: say nothing about the fields.
+    if (field === honeypotField) return { ok: false, spam: true };
+    if (spamFields.has(field)) {
+      tooFast = true;
+      continue;
+    }
     const code = (errorCodes as readonly string[]).includes(issue.message) ? (issue.message as ErrorCode) : "required";
     if (field && !(field in errors)) errors[field as Field] = code;
   }
+  // A fast submit with field errors is most likely a person pressing send
+  // early: show the field errors. Fast and otherwise valid counts as spam.
+  if (Object.keys(errors).length > 0) return { ok: false, spam: false, errors };
+  if (tooFast) return { ok: false, spam: true };
   return { ok: false, spam: false, errors };
 }
 

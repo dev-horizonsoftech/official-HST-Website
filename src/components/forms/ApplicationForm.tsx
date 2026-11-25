@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, type FormEvent } from "react";
+import { useActionState, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { submitApplication } from "@/app/actions/application";
 import { limits, resumeAccept } from "@/lib/forms/limits";
+import { errorMessage } from "@/lib/forms/messages";
 import type { ApplicationField } from "@/lib/forms/schemas";
 import { initialFormState } from "@/lib/forms/state";
 import { controlClass, describedBy, fileClass, FormField, SelectChevron, textareaClass } from "./FormField";
@@ -38,12 +39,16 @@ const order: readonly ApplicationField[] = ["name", "email", "phone", "link", "r
  * General application (design pages.md 8.3, fields per docs/copy/careers.md).
  * The resume is checked for type and size on the server and is not stored.
  * Works without JavaScript; a chosen file must be picked again after a round
- * trip, since browsers cannot refill a file input.
+ * trip, since browsers cannot refill a file input. With JavaScript, a file over
+ * the size limit is caught here: a body over the server-action cap would fail
+ * before the action runs and lose the form.
  */
 export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, outcome, chrome }: ApplicationFormProps) {
   const [state, formAction, pending] = useActionState(submitApplication, initialFormState<ApplicationField>());
   const { summaryRef, statusRef, successRef, elapsedRef, stampElapsed } = useFormFeedback(state);
   const showRoles = roles.length > 0;
+  const resumeRef = useRef<HTMLInputElement>(null);
+  const [resumeTooLarge, setResumeTooLarge] = useState(false);
 
   if (state.status === "success") {
     return (
@@ -56,8 +61,22 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
       event.preventDefault();
       return;
     }
+    if (resumeTooLarge) {
+      event.preventDefault();
+      resumeRef.current?.focus();
+      return;
+    }
     stampElapsed();
   }
+
+  function onResumeChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    setResumeTooLarge(file !== undefined && file.size > limits.resumeBytes);
+  }
+
+  const errors = resumeTooLarge
+    ? { ...state.errors, resume: errorMessage("resume", "file_size", fields.resume) }
+    : state.errors;
 
   const failed = state.status === "error" || state.status === "not_configured";
   const statusMessage = pending
@@ -69,7 +88,7 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
         : undefined;
 
   function aria(name: ApplicationField) {
-    const error = state.errors[name];
+    const error = errors[name];
     return {
       id: fieldIds[name],
       name,
@@ -96,7 +115,7 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
       optional: fields[name].optional,
       optionalLabel: chrome.optional,
       help: fields[name].help,
-      error: state.errors[name],
+      error: errors[name],
     };
   }
 
@@ -106,7 +125,7 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
     <form action={formAction} onSubmit={onSubmit} noValidate aria-busy={pending || undefined} className="flex flex-col gap-y-6">
       <ErrorSummary
         ref={summaryRef}
-        errors={state.errors}
+        errors={errors}
         fields={visibleFields.map((name) => ({ id: fieldIds[name], name, label: fields[name].label }))}
         copy={chrome}
       />
@@ -163,7 +182,14 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
       ) : null}
 
       <FormField {...field("resume")}>
-        <input {...aria("resume")} type="file" accept={resumeAccept} className={fileClass} />
+        <input
+          {...aria("resume")}
+          ref={resumeRef}
+          type="file"
+          accept={resumeAccept}
+          onChange={onResumeChange}
+          className={fileClass}
+        />
       </FormField>
 
       <FormField {...field("message")}>

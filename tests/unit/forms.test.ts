@@ -101,9 +101,21 @@ describe("contact schema", () => {
     expect(parseContact({ ...validContact, website: "https://spam.example" })).toEqual({ ok: false, spam: true });
   });
 
-  it("treats a too-fast or garbage timing value as spam", () => {
+  it("treats a too-fast or garbage timing value as spam when the fields are valid", () => {
     expect(parseContact({ ...validContact, elapsedMs: "400" })).toEqual({ ok: false, spam: true });
     expect(parseContact({ ...validContact, elapsedMs: "soon" })).toEqual({ ok: false, spam: true });
+  });
+
+  it("shows field errors, not spam, for an invalid submit sent too fast", () => {
+    const errors = errorsOf(parseContact({ ...validContact, name: "", email: "nope", elapsedMs: "400" }));
+    expect(errors).toEqual({ name: "required", email: "invalid_email" });
+  });
+
+  it("treats a filled honeypot as spam even when fields are invalid or the submit is fast", () => {
+    expect(parseContact({ ...validContact, website: "x", name: "", elapsedMs: "400" })).toEqual({
+      ok: false,
+      spam: true,
+    });
   });
 });
 
@@ -169,6 +181,16 @@ describe("application schema", () => {
     expect(parseApplication({ ...validApplication, website: "x" })).toEqual({ ok: false, spam: true });
     expect(parseApplication({ ...validApplication, elapsedMs: "100" })).toEqual({ ok: false, spam: true });
   });
+
+  it("shows field errors for an invalid submit sent too fast, but spam for a filled honeypot", () => {
+    expect(errorsOf(parseApplication({ ...validApplication, message: "", elapsedMs: "100" }))).toEqual({
+      message: "required",
+    });
+    expect(parseApplication({ ...validApplication, message: "", website: "x", elapsedMs: "100" })).toEqual({
+      ok: false,
+      spam: true,
+    });
+  });
 });
 
 describe("delivery and actions", () => {
@@ -189,6 +211,15 @@ describe("delivery and actions", () => {
     expect(state.status).toBe("invalid");
     expect(state.errors.name).toBe(contact.form.fields.name.error);
     expect(state.errors.email).toBe(contact.form.fields.email.error);
+  });
+
+  it("contact action returns field errors for an empty submit sent too fast", async () => {
+    const state = await submitContact(
+      initialFormState(),
+      toFormData({ ...validContact, name: "", message: "", elapsedMs: "500" }),
+    );
+    expect(state.status).toBe("invalid");
+    expect(state.errors.name).toBe(contact.form.fields.name.error);
   });
 
   it("contact action does not reveal field errors to a bot", async () => {

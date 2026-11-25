@@ -28,7 +28,7 @@ const routes = [
   "/terms",
 ];
 
-/** The server rejects a submit sent sooner than this after the page loaded (limits.minSubmitMs). */
+/** The server treats a valid submit sent sooner than this after the page loaded as spam (limits.minSubmitMs). */
 const settleMs = 3500;
 
 const animationMs = 1200;
@@ -69,7 +69,7 @@ test("sitemap.xml and robots.txt respond", async ({ request }) => {
 test.describe("contact form", () => {
   test("empty submit shows a field error for every field, linked with aria-describedby", async ({ page }) => {
     await page.goto("/contact");
-    await page.waitForTimeout(settleMs);
+    // No wait: field errors win over the too-fast check, so an early empty submit still lists them.
     await page.locator("form button[type=submit]").click();
 
     for (const id of ["contact-name", "contact-email", "contact-company", "contact-message"]) {
