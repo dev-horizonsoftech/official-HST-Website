@@ -1,5 +1,6 @@
 /*
- * Horizon Softech — design tokens v2.1 ("Framed Signal", Bright skin)
+ * Horizon Softech — design tokens v2.2 (reference B colour system, margin-system.md 2026-11-25)
+ * Previously: design tokens v2.1 ("Framed Signal", Bright skin)
  * Spec: docs/design/v2/direction.md, motion.md, components.md (HS-026, 2026-11-24)
  *       + docs/design/v2/skin-delta.md (2026-11-25, supersedes them where they differ)
  * Paste as the full body of src/app/globals.css. Only hs-cdo changes values here.
@@ -21,43 +22,57 @@
 @theme {
   --color-*: initial;
 
-  /* Neutrals: cool and bright (v2.1). Names kept; values changed. */
+  /* Canonical palette v2.2 (margin-system.md, measured; sponsor instruction 2026-11-25) */
+  --color-page: #eff0f2;           /* page background */
+  --color-surface: #ffffff;        /* cards, nav pill, fields, panels on the page */
+  --color-hairline: #e2e4e8;       /* dividers between rows */
+  --color-ink: #0e1015;            /* text, primary buttons, dark panels, footer */
+  --color-ink-2: #171a21;          /* raised surface on dark panels */
+  --color-ink-3: #242832;          /* raised surface on dark panels, ink hover */
+  /* "muted" and "accent" are taken by the shadcn semantic names (@theme inline below), so the
+   * canonical muted text is `ink-muted` and the accent fill is `accent-fill` (hs-cdo may rename). */
+  --color-muted-text: #4d535d;     /* secondary text, nav links, labels (6.8:1 on page) */
+  --color-subtle: #a7adb7;         /* text on dark surfaces only */
+  --color-accent-fill: #2442d8;    /* accent fills; label on it is white (7.4:1) */
+  --color-accent-text: #2b47d9;    /* accent text on page or surface (6.1:1 on page) */
+  --color-accent-light: #4a66f0;   /* hover on accent fills, glows */
+  --color-accent-on-dark: #8da2ff; /* accent text on ink */
+  --color-tint: #d2d9ff;           /* illustration underside, highlight mark */
+  --color-tint-strong: #a3b0f8;    /* illustration figures */
+  --color-tint-soft: #eef1fd;      /* soft panels, selection */
+  --color-control-border: rgb(14 16 21 / 0.5); /* input and control borders (3:1) */
+
+  /* Aliases: names already used in code, re-pointed (margin-system.md mapping) */
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-paper: #ffffff;          /* page background: white (was warm #f7f5f0) */
-  --color-surface: #ffffff;        /* inputs, header pill, menu panel, floating hero card */
-  --color-stone: #eef2f6;          /* "mist": large card fill on white, nav current pill, hover fills */
-  --color-ink: #0f1722;            /* text, primary button, ink panels, footer */
-  --color-ink-hover: #253041;      /* primary button hover */
-  --color-ink-raised: #182230;     /* cards on ink */
-  --color-ink-soft: #3a4554;       /* secondary text */
-  --color-ink-muted: #5b6573;      /* meta, help text, placeholders */
-  --color-line: #e2e7ee;           /* hairlines, white-card borders (decorative) */
-  --color-line-strong: #7a8494;    /* control borders: 3.78 on white, 3.36 on stone */
-  --color-ink-line: #2a3545;       /* hairlines on ink */
-  --color-ink-text-muted: #a6b0bd; /* secondary text on ink */
+  --color-paper: #eff0f2;          /* = page */
+  --color-stone: #ffffff;          /* = surface (cards are white on the grey page) */
+  --color-ink-hover: #242832;      /* = ink-3 */
+  --color-ink-raised: #171a21;     /* = ink-2 */
+  --color-ink-soft: #4d535d;       /* = muted */
+  --color-ink-muted: #4d535d;      /* = muted */
+  --color-line: #e2e4e8;           /* = hairline */
+  --color-line-strong: rgb(14 16 21 / 0.5); /* = control-border */
+  --color-ink-line: #242832;       /* hairlines on ink */
+  --color-ink-text-muted: #a7adb7; /* = subtle */
+  --color-ember: #2442d8;          /* = accent. Label on it must be WHITE */
+  --color-ember-hover: #4a66f0;    /* = accent-light */
+  --color-ember-strong: #2b47d9;   /* = accent-text */
+  --color-ember-soft: #eef1fd;     /* = tint-soft */
+  --color-ember-mark: #d2d9ff;     /* = tint */
+  --color-ember-glow: #8da2ff;     /* = accent-on-dark */
+  --color-azure: #2b47d9;          /* = accent-text (hero accent line) */
+  --color-azure-soft: #d2d9ff;     /* = tint */
 
-  /* Sky: the hero artwork and .surface-sky panels (v2.1). Never used as text colours. */
-  --color-sky-deep: #16304a;       /* top of the sky */
-  --color-sky: #2d5275;            /* upper-mid sky; static fallback fill of every artwork */
-  --color-sky-mid: #3d6689;        /* just above the horizon */
-  --color-sky-low: #24425f;        /* below the horizon */
-  --color-sky-floor: #172c43;      /* bottom edge */
-  --color-haze: #8fb0c9;           /* horizon haze band (lightest cool value) */
-  --color-sun: #ff9466;            /* bloom */
-  --color-sun-core: #fff1e4;       /* the out-of-focus disc */
-
-  /* Accent: ember, v2. Brighter and fill-capable. Text on ember is ALWAYS ink. */
-  --color-ember: #f25a1d;          /* fills: accent button, consultant door, markers, large numerals */
-  --color-ember-hover: #ff7440;    /* accent button hover fill (ink on it 6.71) */
-  --color-ember-strong: #a13a12;   /* accent TEXT on light surfaces, focus ring on light */
-  --color-ember-soft: #fde8dd;     /* badge fill, ::selection */
-  --color-ember-mark: #ffcfb5;     /* Highlight (one marked phrase per page, white sections only) */
-  --color-ember-glow: #f2895a;     /* accent text and focus ring on ink */
-
-  /* Home hero accent (hero-ruling.md, 2026-11-25; hs-cdo may rename or retune at review) */
-  --color-azure: #2747d9;          /* accent text: 6.1:1 on mist, 6.9:1 on white */
-  --color-azure-soft: #bfc9ff;     /* glows, illustration tint; never text */
+  /* Sky artwork (v2.1): retired for page sections; kept for HeroFramed only */
+  --color-sky-deep: #16304a;
+  --color-sky: #2d5275;
+  --color-sky-mid: #3d6689;
+  --color-sky-low: #24425f;
+  --color-sky-floor: #172c43;
+  --color-haze: #8fb0c9;
+  --color-sun: #ff9466;
+  --color-sun-core: #fff1e4;
 
   /* Status */
   --color-success: #1d6b44;
@@ -66,10 +81,10 @@
   --color-error-soft: #fbeae8;
 
   /* Families */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif; /* Home hero h1 and hero card title only (hero-ruling.md) */
-  --font-display: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* same family, set tight and medium */
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* code only; no webfont */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* body and UI */
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;   /* headings, weight 400 */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif; /* = serif */
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* uppercase labels */
 
   /* Type scale v2.1: one grotesque, medium weight, tight tracking. Exact at 375px and 1280px. */
   --text-hero: clamp(2.125rem, 1.8rem + 1.3333vw, 3rem);              /* 34px at 390 -> 48px at 1440  serif 400  Home hero h1 */
@@ -77,25 +92,34 @@
   --text-hero--letter-spacing: -0.01em;
   --text-hero--font-weight: 400;
 
+  --text-lead-hero: 1.125rem;                                           /* 18/27.9 Home hero supporting line (measured) */
+  --text-lead-hero--line-height: 1.55;
+  --text-field: 0.9375rem;                                              /* 15/23.25 hero CTA field text (measured) */
+  --text-field--line-height: 1.55;
+  --text-card-title: 1.375rem;                                                /* 22/26.4 serif card title (measured) */
+  --text-card-title--line-height: 1.2;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-card-title--font-weight: 400;
+
   --text-display: clamp(2.75rem, 1.6105rem + 4.8619vw, 5.5rem);        /* 44 -> 88px  sans 500  hero h1 */
   --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 500;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 400;
 
   --text-h1: clamp(2.375rem, 1.7017rem + 2.8729vw, 4rem);              /* 38 -> 64px  sans 500  page h1, CtaBand h2 */
   --text-h1--line-height: 1.04;
-  --text-h1--letter-spacing: -0.04em;
-  --text-h1--font-weight: 500;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h1--font-weight: 400;
 
   --text-h2: clamp(2rem, 1.2749rem + 3.0939vw, 3.75rem);               /* 32 -> 60px  sans 500  section h2 */
   --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.035em;
-  --text-h2--font-weight: 500;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 400;
 
   --text-statement: clamp(1.875rem, 1.2017rem + 2.8729vw, 3.5rem);     /* 30 -> 56px  sans 500  StatementPin */
   --text-statement--line-height: 1.12;
-  --text-statement--letter-spacing: -0.03em;
-  --text-statement--font-weight: 500;
+  --text-statement--letter-spacing: -0.01em;
+  --text-statement--font-weight: 400;
 
   --text-numeral: clamp(3.5rem, 2.0497rem + 6.1878vw, 7rem);           /* 56 -> 112px sans 400  ProcessSteps, StackingCards numerals */
   --text-numeral--line-height: 0.9;
@@ -104,8 +128,8 @@
 
   --text-title: clamp(1.375rem, 1.1678rem + 0.884vw, 1.875rem);        /* 22 -> 30px  sans 500  card, door, industry titles */
   --text-title--line-height: 1.15;
-  --text-title--letter-spacing: -0.025em;
-  --text-title--font-weight: 500;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 400;
 
   --text-h3: clamp(1.25rem, 1.1464rem + 0.442vw, 1.5rem);              /* 20 -> 24px  sans 500   job titles, step titles */
   --text-h3--line-height: 1.25;
@@ -119,8 +143,8 @@
 
   --text-menu: 1.75rem;                                                 /* 28px sans 500 mobile menu links */
   --text-menu--line-height: 1.1;
-  --text-menu--letter-spacing: -0.03em;
-  --text-menu--font-weight: 500;
+  --text-menu--letter-spacing: -0.01em;
+  --text-menu--font-weight: 400;
 
   --text-lead: clamp(1.125rem, 1.0473rem + 0.3315vw, 1.3125rem);       /* 18 -> 21px */
   --text-lead--line-height: 1.5;
@@ -188,6 +212,12 @@
   --shadow-xs: 0 1px 0 rgb(15 23 34 / 0.04);
   --shadow-sm: 0 1px 2px rgb(15 23 34 / 0.06);
   --shadow-float: 0 1px 2px rgb(15 23 34 / 0.05), 0 12px 32px -16px rgb(15 23 34 / 0.22); /* header pill after scroll, StickyAsk bar */
+  /* v2.2 measured shadows (margin-system.md) */
+  --shadow-pill: 0 8px 30px rgb(14 16 21 / 0.12);          /* nav pill */
+  --shadow-field: 0 8px 20px -12px rgb(14 16 21 / 0.25);   /* CTA field */
+  --shadow-card: 0 24px 48px -32px rgb(14 16 21 / 0.22);   /* cards */
+  --shadow-showcase: 0 40px 80px -40px rgb(14 16 21 / 0.45); /* hero showcase */
+  --shadow-outline: inset 0 0 0 1.5px rgb(14 16 21 / 0.22); /* secondary pill outline */
   --shadow-lg: 0 2px 4px rgb(8 16 26 / 0.08), 0 32px 64px -28px rgb(8 16 26 / 0.5);     /* floating hero card, menu panel, dialogs */
 
   /* Easing */
@@ -223,37 +253,38 @@
 :root {
   --header-h: var(--spacing-header);
 
-  --background: #ffffff;
-  --foreground: #0f1722;
-  --card: #eef2f6;                 /* v2.1: cards are mist fills on white, no border */
-  --card-foreground: #0f1722;
+  --background: #eff0f2;           /* v2.2: grey page */
+  --foreground: #0e1015;
+  --card: #ffffff;                 /* v2.2: white cards on the grey page, card shadow, no border */
+  --card-foreground: #0e1015;
   --popover: #ffffff;
-  --popover-foreground: #0f1722;
-  --primary: #0f1722;
-  --primary-foreground: #ffffff;
-  --primary-hover: #253041;
-  --secondary: #eef2f6;
-  --secondary-foreground: #0f1722;
-  --muted: #eef2f6;
-  --muted-foreground: #5b6573;
-  --accent: #eef2f6;               /* shadcn "accent" = hover fill, NOT the brand accent */
-  --accent-foreground: #0f1722;
+  --popover-foreground: #0e1015;
+  --primary: #0e1015;
+  --primary-foreground: #eff0f2;
+  --primary-hover: #242832;
+  --secondary: #ffffff;
+  --secondary-foreground: #0e1015;
+  --muted: #ffffff;
+  --muted-foreground: #4d535d;
+  --accent: rgb(14 16 21 / 0.05);  /* shadcn "accent" = hover fill (5% ink tint), NOT the brand accent */
+  --accent-foreground: #0e1015;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #e2e7ee;
-  --input: #7a8494;
-  --ring: #a13a12;
+  --border: #e2e4e8;
+  --input: rgb(14 16 21 / 0.5);
+  --ring: #0e1015;                 /* focus ring: 3px ink + 1px light halo */
+  --ring-halo: rgb(239 240 242 / 0.9);
   --radius: 0.875rem;
 
   /* Brand accent semantics that flip per surface */
-  --signal: #f25a1d;               /* fills, markers, large numerals (>= 24px) */
-  --signal-fill-foreground: #0f1722;
-  --signal-text: #a13a12;          /* accent text under 24px */
-  --text-soft: #3a4554;
-  --rule-strong: #0f1722;          /* opening rule of FactRows, ruled lists */
+  --signal: #2442d8;               /* fills, markers, large numerals (>= 24px) */
+  --signal-fill-foreground: #ffffff; /* white on accent fill (7.4:1) */
+  --signal-text: #2b47d9;          /* accent text under 24px */
+  --text-soft: #4d535d;
+  --rule-strong: #0e1015;          /* opening rule of FactRows, ruled lists */
 
   /* Sky artwork: scrims and dim (v2.1). Scrim colour is a deep sky-black. */
-  --scrim: 8 16 26;                /* rgb triplet, used as rgb(var(--scrim) / a) */
+  --scrim: 14 16 21;               /* rgb triplet, used as rgb(var(--scrim) / a) */
   --scrim-text: 0.42;              /* text-zone scrim; guarantees >= 5.16:1 white over the haze band */
   --scrim-dim: 0.45;               /* hero dim layer at end of dwell; static on StatementPin sky */
 
@@ -295,57 +326,59 @@
 /* Resets to the light semantics inside a coloured surface (floating hero card, white cards on sky). */
 .surface-paper {
   --background: #ffffff;
-  --foreground: #0f1722;
-  --card: #eef2f6;
-  --card-foreground: #0f1722;
-  --primary: #0f1722;
+  --foreground: #0e1015;
+  --card: #ffffff;
+  --card-foreground: #0e1015;
+  --primary: #0e1015;
   --primary-foreground: #ffffff;
-  --primary-hover: #253041;
-  --muted: #eef2f6;
-  --muted-foreground: #5b6573;
-  --accent: #eef2f6;
-  --accent-foreground: #0f1722;
-  --border: #e2e7ee;
-  --input: #7a8494;
-  --ring: #a13a12;
-  --signal: #f25a1d;
-  --signal-text: #a13a12;
-  --text-soft: #3a4554;
-  --rule-strong: #0f1722;
+  --primary-hover: #242832;
+  --muted: #ffffff;
+  --muted-foreground: #4d535d;
+  --accent: #ffffff;
+  --accent-foreground: #0e1015;
+  --border: #e2e4e8;
+  --input: rgb(14 16 21 / 0.5);
+  --ring: #0e1015;
+  --ring-halo: rgb(239 240 242 / 0.9);
+  --signal: #2442d8;
+  --signal-text: #2b47d9;
+  --text-soft: #4d535d;
+  --rule-strong: #0e1015;
   background-color: var(--background);
   color: var(--foreground);
 }
 
 .surface-stone {
-  --background: #eef2f6;
+  --background: #ffffff;
   --card: #ffffff;
   --muted: #ffffff;
   --accent: #ffffff;
-  --signal-text: #a13a12;
+  --signal-text: #2b47d9;
   background-color: var(--background);
   color: var(--foreground);
 }
 
 .surface-ink {
-  --background: #0f1722;
+  --background: #0e1015;
   --foreground: #ffffff;
-  --card: #182230;
+  --card: #171a21;
   --card-foreground: #ffffff;
   --primary: #ffffff;
-  --primary-foreground: #0f1722;
+  --primary-foreground: #0e1015;
   --primary-hover: #e6ebf1;
-  --secondary: #182230;
+  --secondary: #171a21;
   --secondary-foreground: #ffffff;
-  --muted: #182230;
-  --muted-foreground: #a6b0bd;
-  --accent: #182230;
+  --muted: #171a21;
+  --muted-foreground: #a7adb7;
+  --accent: #171a21;
   --accent-foreground: #ffffff;
-  --border: #2a3545;
-  --input: #a6b0bd;
-  --ring: #f2895a;
-  --signal: #f25a1d;
-  --signal-text: #f2895a;
-  --text-soft: #a6b0bd;
+  --border: #242832;
+  --input: #a7adb7;
+  --ring: #eff0f2;
+  --ring-halo: rgb(14 16 21 / 0.9);
+  --signal: #2442d8;
+  --signal-text: #8da2ff;
+  --text-soft: #a7adb7;
   --rule-strong: #ffffff;
   background-color: var(--background);
   color: var(--foreground);
@@ -353,21 +386,21 @@
 
 /* Ember surface: ONE per page at most (consultant door). Ink text only. */
 .surface-ember {
-  --background: #f25a1d;
-  --foreground: #0f1722;
+  --background: #2442d8;
+  --foreground: #0e1015;
   --card: #ffffff;
-  --card-foreground: #0f1722;
-  --primary: #0f1722;
+  --card-foreground: #0e1015;
+  --primary: #0e1015;
   --primary-foreground: #ffffff;
-  --primary-hover: #253041;
-  --muted-foreground: #0f1722;
+  --primary-hover: #242832;
+  --muted-foreground: #0e1015;
   --border: rgb(15 23 34 / 0.25);
-  --input: #0f1722;
-  --ring: #0f1722;
-  --signal: #0f1722;
-  --signal-text: #0f1722;
-  --text-soft: #0f1722;
-  --rule-strong: #0f1722;
+  --input: #0e1015;
+  --ring: #0e1015;
+  --signal: #0e1015;
+  --signal-text: #0e1015;
+  --text-soft: #0e1015;
+  --rule-strong: #0e1015;
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -378,9 +411,9 @@
   --background: #2d5275;
   --foreground: #ffffff;
   --card: #ffffff;
-  --card-foreground: #0f1722;
+  --card-foreground: #0e1015;
   --primary: #ffffff;
-  --primary-foreground: #0f1722;
+  --primary-foreground: #0e1015;
   --primary-hover: #e6ebf1;
   --secondary: rgb(8 16 26 / 0.32);
   --secondary-foreground: #ffffff;
@@ -391,7 +424,8 @@
   --border: rgb(255 255 255 / 0.24);
   --input: #ffffff;
   --ring: #ffffff;
-  --signal: #f25a1d;
+  --ring-halo: rgb(14 16 21 / 0.9);
+  --signal: #2442d8;
   --signal-text: #ffffff;
   --text-soft: #ffffff;
   --rule-strong: #ffffff;
@@ -497,12 +531,15 @@
   }
 
   /* Focus ring: one rule for every interactive element. Never removed. */
+  /* v2.2 ring (margin-system.md): 3px ink, then a 1px light halo. Outline (not box-shadow) so
+   * overflow clipping and component shadows never hide it; the halo is a shadow under it. */
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    outline: 3px solid var(--ring);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px var(--ring-halo);
   }
   :where(input, textarea, select):focus-visible {
-    outline-offset: 2px;
+    outline-offset: 0;
   }
   :focus:not(:focus-visible) {
     outline: none;
@@ -539,12 +576,14 @@
 /* ------------------------------------------------------------------ */
 /* 4. Utilities                                                        */
 /* ------------------------------------------------------------------ */
+/* v2.2 label voice: Geist Mono 12/16.8, uppercase, 0.04em (margin-system.md). */
 @utility eyebrow {
-  font-family: var(--font-sans);
-  font-size: var(--text-eyebrow);
-  line-height: var(--text-eyebrow--line-height);
-  letter-spacing: var(--text-eyebrow--letter-spacing);
-  font-weight: var(--text-eyebrow--font-weight);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  text-transform: uppercase;
   color: var(--text-soft);
 }
 
@@ -688,36 +727,48 @@
 /*     wait for hydration. Reduced motion: section 8 collapses every    */
 /*     animation to its final state.                                    */
 /* ------------------------------------------------------------------ */
+@keyframes hs-hero-line {
+  from { opacity: 0; filter: blur(10px); transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+}
 @keyframes hs-hero-rise {
   from { opacity: 0; transform: translate3d(0, var(--rise, 16px), 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hs-ribbon {
+  from { stroke-dasharray: 0 1; }
+  to { stroke-dasharray: 1 1; }
 }
 @keyframes hs-showcase {
   from { transform: scale(var(--showcase-from)); }
   to { transform: scale(1); }
 }
+/* h1: each LINE is one unit (opacity + blur 10px + y 28px); blur allowed here by sponsor ruling. */
+[data-hero-line] {
+  display: block;
+  animation: hs-hero-line 1s var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
 [data-hero-rise] {
   animation: hs-hero-rise 1s var(--ease-out) both;
   animation-delay: calc(var(--at, 0) * 1ms);
 }
-[data-hero-word] {
-  --rise: 28px;
-  display: inline-block;
-}
+/* Figures, card markers: opacity only. */
 [data-hero-mark] {
   animation: hs-fade-in 500ms var(--ease-out) both;
   animation-delay: calc(var(--at, 0) * 1ms);
 }
-[data-hero-draw] {
-  stroke-dasharray: 1;
-  animation: hs-draw 2600ms var(--ease-out) 290ms both;
+/* Ribbon: one centre-line path inside an SVG mask, 240 wide, round caps, pathLength 1. */
+[data-ribbon-draw] {
+  stroke-dasharray: 1 1;
+  animation: hs-ribbon 2600ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
 }
 [data-showcase] {
   --showcase-from: 0.935;
-  transform-origin: 50% 0%;
+  transform-origin: 50% 50%;
 }
 @media (min-width: 48rem) {
-  [data-showcase] { --showcase-from: 0.92; }
+  [data-showcase] { --showcase-from: 0.919; }
 }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
