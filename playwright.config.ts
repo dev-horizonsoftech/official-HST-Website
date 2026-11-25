@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4500;
+const PORT = Number(process.env.PW_PORT ?? 4500);
+
+/** PW_CHANNEL=chrome runs the installed Chrome instead of the downloaded Chromium (CI leaves it unset). */
+const channel = process.env.PW_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -13,14 +16,14 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
     {
       name: "mobile-375",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } },
+      use: { ...devices["Desktop Chrome"], channel, viewport: { width: 375, height: 812 } },
     },
   ],
   webServer: {
-    command: "npm run build && npm run start",
+    command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

@@ -44,3 +44,14 @@ The August 2026 attempt is at `~/Horizon Softech/website` (GitHub `dev-horizonso
 
 ### HS-008 — Scaffold
 Not started by design. It needs HS-003 (where the code lives), HS-004 (disk) and Gate 1 (stack accepted).
+
+## Design v2 (sponsor direction, 2026-11-24)
+
+The sponsor reviewed five reference templates and asked for a blend, built as original work: one reference's motion, page flow, scroll effects and hero; a second reference's hero as the alternative; a third's typographic polish in content; a fourth's content and component structure. The brief is to understand component flow, not to replicate. No code, assets, copy or exact token values are taken from any reference.
+
+| ID | Title | Priority | Pts | Labels | Status | Owner | Depends on |
+|---|---|---|---|---|---|---|---|
+| HS-025 | Reference study: DOM structure, motion and scroll behaviour of the four references, documented in `docs/design/research/` | Urgent | 3 | design | In Progress | Claude (PM) | — |
+| HS-026 | Design system v2: motion and scroll spec, hero, page flow, component structure, token changes | Urgent | 5 | design | Backlog | hs-cdo | HS-025 |
+| HS-027 | Implement design v2 across the built pages | Urgent | 8 | component, page | Backlog | hs-sde | HS-026 |
+| HS-028 | QA gate on design v2: accessibility, reduced motion, performance, 375px | Urgent | 3 | a11y, perf | Backlog | hs-qa | HS-027 |
