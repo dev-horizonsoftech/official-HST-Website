@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start -p 4500",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "e2e": "playwright test"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "playwright test --pass-with-no-tests"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
