@@ -55,6 +55,10 @@
   --color-ember-mark: #ffcfb5;     /* Highlight (one marked phrase per page, white sections only) */
   --color-ember-glow: #f2895a;     /* accent text and focus ring on ink */
 
+  /* Home hero accent (hero-ruling.md, 2026-11-25; hs-cdo may rename or retune at review) */
+  --color-azure: #2747d9;          /* accent text: 6.1:1 on mist, 6.9:1 on white */
+  --color-azure-soft: #bfc9ff;     /* glows, illustration tint; never text */
+
   /* Status */
   --color-success: #1d6b44;
   --color-success-soft: #e6f1eb;
@@ -63,10 +67,16 @@
 
   /* Families */
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif; /* Home hero h1 and hero card title only (hero-ruling.md) */
   --font-display: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* same family, set tight and medium */
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* code only; no webfont */
 
   /* Type scale v2.1: one grotesque, medium weight, tight tracking. Exact at 375px and 1280px. */
+  --text-hero: clamp(2.125rem, 1.8rem + 1.3333vw, 3rem);              /* 34px at 390 -> 48px at 1440  serif 400  Home hero h1 */
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.01em;
+  --text-hero--font-weight: 400;
+
   --text-display: clamp(2.75rem, 1.6105rem + 4.8619vw, 5.5rem);        /* 44 -> 88px  sans 500  hero h1 */
   --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.045em;
@@ -671,6 +681,52 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4c. Home hero (hero-ruling.md). Load sequence is CSS, so it does not */
+/*     wait for hydration. Reduced motion: section 8 collapses every    */
+/*     animation to its final state.                                    */
+/* ------------------------------------------------------------------ */
+@keyframes hs-hero-rise {
+  from { opacity: 0; transform: translate3d(0, var(--rise, 16px), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hs-showcase {
+  from { transform: scale(var(--showcase-from)); }
+  to { transform: scale(1); }
+}
+[data-hero-rise] {
+  animation: hs-hero-rise 1s var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+[data-hero-word] {
+  --rise: 28px;
+  display: inline-block;
+}
+[data-hero-mark] {
+  animation: hs-fade-in 500ms var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+[data-hero-draw] {
+  stroke-dasharray: 1;
+  animation: hs-draw 2600ms var(--ease-out) 290ms both;
+}
+[data-showcase] {
+  --showcase-from: 0.935;
+  transform-origin: 50% 0%;
+}
+@media (min-width: 48rem) {
+  [data-showcase] { --showcase-from: 0.92; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-showcase] {
+      animation: hs-showcase linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 390px;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
