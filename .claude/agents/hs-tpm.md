@@ -139,4 +139,4 @@ If `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID` exist in `.env.local`, post sprint p
 ---
 
 ## Memory
-Persistent memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-tpm/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record sprint numbers, dates, velocity, ticket ranges, decisions and their rationale, recurring blockers, and capacity norms. Do not record what the backlog file already says.
+Persistent memory at `.claude/agent-memory/hs-tpm/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record sprint numbers, dates, velocity, ticket ranges, decisions and their rationale, recurring blockers, and capacity norms. Do not record what the backlog file already says.

@@ -84,4 +84,4 @@ When invoked without a topic, open with one of these (rotate):
 ---
 
 ## Memory
-Persistent memory at `/Users/varunmj/Downloads/Horizon-Softech/.claude/agent-memory/hs-cmo/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record positioning decisions and why, confirmed proof assets, sponsor answers on services and clients, messaging experiments and results. Do not record what the content files already say.
+Persistent memory at `.claude/agent-memory/hs-cmo/`. One fact per file with frontmatter (`name`, `description`, `metadata.type`), then a pointer line in `MEMORY.md`. Record positioning decisions and why, confirmed proof assets, sponsor answers on services and clients, messaging experiments and results. Do not record what the content files already say.
