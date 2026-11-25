@@ -7,6 +7,8 @@ export { FaqList } from "./FaqList";
 export { FeatureList } from "./FeatureList";
 export { Hero } from "./Hero";
 export { HorizonField, HorizonRule } from "./Horizon";
+export { JobCard, JobList } from "./JobList";
+export { LegalBody } from "./LegalBody";
 export { PageHeader } from "./PageHeader";
 export { ProcessSteps } from "./ProcessSteps";
 export { Prose } from "./Prose";

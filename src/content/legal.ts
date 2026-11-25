@@ -356,6 +356,20 @@ export const terms: LegalDocument = {
   ],
 };
 
+/**
+ * Shared legal-page labels. `pending` renders in place of a document body
+ * while the document is gated on counsel approval (engineer-drafted, plain
+ * words, no legal content; pending hs-cmo review).
+ */
+export const legalPage = {
+  lastUpdatedLabel: "Last updated",
+  tocLabel: "On this page",
+  pending: {
+    body: "This page is being reviewed and will be published here once it is approved.",
+    link: { label: "Ask us a question", href: "/contact" },
+  },
+} as const;
+
 /** Cookie banner draft (HS-018). Not rendered at launch. */
 export const cookieBanner = {
   confirm: "analytics decision and counsel confirms a banner is required",

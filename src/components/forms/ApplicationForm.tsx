@@ -1,0 +1,190 @@
+"use client";
+
+import { useActionState, type FormEvent } from "react";
+import { submitApplication } from "@/app/actions/application";
+import { limits, resumeAccept } from "@/lib/forms/limits";
+import type { ApplicationField } from "@/lib/forms/schemas";
+import { initialFormState } from "@/lib/forms/state";
+import { controlClass, describedBy, fileClass, FormField, SelectChevron, textareaClass } from "./FormField";
+import { ErrorSummary, FormFootnote, SpamFields, SubmitButton, SuccessPanel, useFormFeedback } from "./FormParts";
+import { FormStatus } from "./FormStatus";
+import type { FieldCopy, FormChromeCopy, FormOutcomeCopy } from "@/lib/forms/copy";
+
+type ApplicationFormProps = {
+  fields: Record<ApplicationField, FieldCopy>;
+  /** Open roles. The role select renders only when there is at least one. */
+  roles: readonly { slug: string; title: string }[];
+  /** Label of the "no specific role" option. */
+  generalRoleLabel: string;
+  defaultRole?: string;
+  outcome: FormOutcomeCopy;
+  chrome: FormChromeCopy;
+};
+
+const fieldIds: Record<ApplicationField, string> = {
+  name: "apply-name",
+  email: "apply-email",
+  phone: "apply-phone",
+  link: "apply-link",
+  role: "apply-role",
+  resume: "apply-resume",
+  message: "apply-message",
+};
+
+/** Focus order follows docs/copy/careers.md, with the role select (when roles exist) after the link. */
+const order: readonly ApplicationField[] = ["name", "email", "phone", "link", "role", "resume", "message"];
+
+/**
+ * General application (design pages.md 8.3, fields per docs/copy/careers.md).
+ * The resume is checked for type and size on the server and is not stored.
+ * Works without JavaScript; a chosen file must be picked again after a round
+ * trip, since browsers cannot refill a file input.
+ */
+export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, outcome, chrome }: ApplicationFormProps) {
+  const [state, formAction, pending] = useActionState(submitApplication, initialFormState<ApplicationField>());
+  const { summaryRef, statusRef, successRef, elapsedRef, stampElapsed } = useFormFeedback(state);
+  const showRoles = roles.length > 0;
+
+  if (state.status === "success") {
+    return (
+      <SuccessPanel ref={successRef} title={outcome.successTitle} body={outcome.successBody} link={outcome.successLink} />
+    );
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (pending) {
+      event.preventDefault();
+      return;
+    }
+    stampElapsed();
+  }
+
+  const failed = state.status === "error" || state.status === "not_configured";
+  const statusMessage = pending
+    ? chrome.submitting
+    : state.status === "not_configured"
+      ? outcome.notLive
+      : state.status === "error"
+        ? outcome.error
+        : undefined;
+
+  function aria(name: ApplicationField) {
+    const error = state.errors[name];
+    return {
+      id: fieldIds[name],
+      name,
+      // The resume is required only when no link is given, so it carries no aria-required.
+      "aria-required": (!fields[name].optional && name !== "resume") || undefined,
+      "aria-invalid": error ? true : undefined,
+      "aria-describedby": describedBy(fieldIds[name], { help: fields[name].help, error }),
+    };
+  }
+
+  function text(name: ApplicationField) {
+    return {
+      ...aria(name),
+      defaultValue: state.values[name] ?? "",
+      readOnly: pending,
+      required: !fields[name].optional,
+    };
+  }
+
+  function field(name: ApplicationField) {
+    return {
+      id: fieldIds[name],
+      label: fields[name].label,
+      optional: fields[name].optional,
+      optionalLabel: chrome.optional,
+      help: fields[name].help,
+      error: state.errors[name],
+    };
+  }
+
+  const visibleFields = order.filter((name) => name !== "role" || showRoles);
+
+  return (
+    <form action={formAction} onSubmit={onSubmit} noValidate aria-busy={pending || undefined} className="flex flex-col gap-y-6">
+      <ErrorSummary
+        ref={summaryRef}
+        errors={state.errors}
+        fields={visibleFields.map((name) => ({ id: fieldIds[name], name, label: fields[name].label }))}
+        copy={chrome}
+      />
+
+      <FormField {...field("name")}>
+        <input {...text("name")} type="text" autoComplete="name" maxLength={limits.name} className={controlClass} />
+      </FormField>
+
+      <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2">
+        <FormField {...field("email")}>
+          <input
+            {...text("email")}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            maxLength={limits.email}
+            className={controlClass}
+          />
+        </FormField>
+        <FormField {...field("phone")}>
+          <input {...text("phone")} type="tel" autoComplete="tel" maxLength={limits.phone} className={controlClass} />
+        </FormField>
+      </div>
+
+      <FormField {...field("link")}>
+        <input
+          {...text("link")}
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          maxLength={limits.link}
+          className={controlClass}
+        />
+      </FormField>
+
+      {showRoles ? (
+        <FormField {...field("role")}>
+          <div className="relative">
+            <select
+              {...aria("role")}
+              defaultValue={state.values.role ?? defaultRole ?? ""}
+              className={`${controlClass} appearance-none pr-10`}
+            >
+              <option value="">{generalRoleLabel}</option>
+              {roles.map((role) => (
+                <option key={role.slug} value={role.slug}>
+                  {role.title}
+                </option>
+              ))}
+            </select>
+            <SelectChevron />
+          </div>
+        </FormField>
+      ) : null}
+
+      <FormField {...field("resume")}>
+        <input {...aria("resume")} type="file" accept={resumeAccept} className={fileClass} />
+      </FormField>
+
+      <FormField {...field("message")}>
+        <textarea {...text("message")} rows={6} maxLength={limits.message} className={textareaClass} />
+      </FormField>
+
+      <SpamFields label={chrome.honeypotLabel} elapsedRef={elapsedRef} />
+
+      <FormStatus
+        ref={statusRef}
+        state={pending ? "submitting" : failed ? "error" : "idle"}
+        message={statusMessage}
+        link={failed ? outcome.directEmail : undefined}
+      />
+
+      <div className="flex flex-col gap-6">
+        <div>
+          <SubmitButton pending={pending} label={outcome.submitLabel} retry={state.status === "error"} copy={chrome} />
+        </div>
+        <FormFootnote note={outcome.note} consent={outcome.consent} />
+      </div>
+    </form>
+  );
+}

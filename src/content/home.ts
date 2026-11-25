@@ -8,7 +8,7 @@ export const home = {
   meta: {
     title: "Horizon Softech | AI Consulting and Engineering",
     description:
-      "Horizon Softech finds the AI work worth doing, builds it to run in production, and staffs the team to keep it running. Troy, Michigan.",
+      "Horizon Softech finds the AI work worth doing, builds it to run in production, and staffs the team to keep it running.",
     path: "/",
   } satisfies PageMeta,
 
