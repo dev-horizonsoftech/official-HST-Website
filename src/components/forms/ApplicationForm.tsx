@@ -6,8 +6,8 @@ import { limits, resumeAccept } from "@/lib/forms/limits";
 import { errorMessage } from "@/lib/forms/messages";
 import type { ApplicationField } from "@/lib/forms/schemas";
 import { initialFormState } from "@/lib/forms/state";
-import { controlClass, describedBy, fileClass, FormField, SelectChevron, textareaClass } from "./FormField";
-import { ErrorSummary, FormFootnote, SpamFields, SubmitButton, SuccessPanel, useFormFeedback } from "./FormParts";
+import { controlClass, describedBy, fileClass, FormField, SelectChevron, selectClass, textareaClass } from "./FormField";
+import { ErrorSummary, FormCard, FormFootnote, Reassurance, SpamFields, SubmitButton, SuccessPanel, useFormFeedback } from "./FormParts";
 import { FormStatus } from "./FormStatus";
 import type { FieldCopy, FormChromeCopy, FormOutcomeCopy } from "@/lib/forms/copy";
 
@@ -20,6 +20,14 @@ type ApplicationFormProps = {
   defaultRole?: string;
   outcome: FormOutcomeCopy;
   chrome: FormChromeCopy;
+  /** Under the submit: at most 120 characters, a confirmed promise only. */
+  reassurance?: string;
+  /**
+   * Applying for one role (components.md H2): the role goes in a hidden field
+   * and a read-only "Applying for: {title}" row shows at the top; the role
+   * select is not rendered.
+   */
+  jobRef?: { value: string; title: string; label: string };
 };
 
 const fieldIds: Record<ApplicationField, string> = {
@@ -43,10 +51,19 @@ const order: readonly ApplicationField[] = ["name", "email", "phone", "link", "r
  * the size limit is caught here: a body over the server-action cap would fail
  * before the action runs and lose the form.
  */
-export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, outcome, chrome }: ApplicationFormProps) {
+export function ApplicationForm({
+  fields,
+  roles,
+  generalRoleLabel,
+  defaultRole,
+  outcome,
+  chrome,
+  reassurance,
+  jobRef,
+}: ApplicationFormProps) {
   const [state, formAction, pending] = useActionState(submitApplication, initialFormState<ApplicationField>());
   const { summaryRef, statusRef, successRef, elapsedRef, stampElapsed } = useFormFeedback(state);
-  const showRoles = roles.length > 0;
+  const showRoles = roles.length > 0 && !jobRef;
   const resumeRef = useRef<HTMLInputElement>(null);
   const [resumeTooLarge, setResumeTooLarge] = useState(false);
 
@@ -122,7 +139,15 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
   const visibleFields = order.filter((name) => name !== "role" || showRoles);
 
   return (
+    <FormCard>
     <form action={formAction} onSubmit={onSubmit} noValidate aria-busy={pending || undefined} className="flex flex-col gap-y-6">
+      {jobRef ? (
+        <p className="meta">
+          {jobRef.label}: <span className="text-foreground">{jobRef.title}</span>
+          <input type="hidden" name="role" value={jobRef.value} />
+        </p>
+      ) : null}
+
       <ErrorSummary
         ref={summaryRef}
         errors={errors}
@@ -167,7 +192,7 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
             <select
               {...aria("role")}
               defaultValue={state.values.role ?? defaultRole ?? ""}
-              className={`${controlClass} appearance-none pr-10`}
+              className={selectClass}
             >
               <option value="">{generalRoleLabel}</option>
               {roles.map((role) => (
@@ -209,8 +234,10 @@ export function ApplicationForm({ fields, roles, generalRoleLabel, defaultRole, 
         <div>
           <SubmitButton pending={pending} label={outcome.submitLabel} retry={state.status === "error"} copy={chrome} />
         </div>
+        <Reassurance text={reassurance} />
         <FormFootnote note={outcome.note} consent={outcome.consent} />
       </div>
     </form>
+    </FormCard>
   );
 }

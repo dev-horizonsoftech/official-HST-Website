@@ -1,12 +1,24 @@
 import { about } from "@/content/about";
-import { careers } from "@/content/careers";
+import { accessibilityPage } from "@/content/accessibility";
 import { company } from "@/content/company";
 import { contact } from "@/content/contact";
+import { eeoPage } from "@/content/eeo";
+import { fraudAlert } from "@/content/fraud";
+import {
+  engagementModelsPage,
+  hireTalentOverview,
+  howWeWork,
+  requestTalentPage,
+  skillAreasPage,
+} from "@/content/hireTalent";
 import { home } from "@/content/home";
+import { jobSeekers } from "@/content/jobSeekers";
 import { privacy, terms } from "@/content/legal";
-import { services, servicesIndex } from "@/content/services";
+import { skillAreasPageIndexable, solutionsPageIndexable } from "@/content/nav";
+import { solutions } from "@/content/solutions";
 import type { PageMeta } from "@/content/types";
 import { confirmed, isShown } from "@/lib/content";
+import { jobPath, openJobs } from "@/lib/jobs";
 
 /** Absolute URL on the production origin (company.siteUrl is the one base URL). */
 export function absoluteUrl(path: string): string {
@@ -14,22 +26,40 @@ export function absoluteUrl(path: string): string {
 }
 
 /**
- * Every indexable page, in sitemap order. Legal documents join only once
- * counsel approves them (their pages are noindex until then).
+ * Every indexable page, in sitemap order (docs/product/sitemap.md, L1 routes).
+ * Strict in every mode: review mode never adds a URL. Skill areas needs 3
+ * confirmed areas (C3), Solutions one confirmed offering (C17); legal
+ * documents join once counsel approves them (their pages are noindex until
+ * then). Apply pages are never listed (noindex). Open jobs: `sitemapJobPaths`.
  */
 export function sitemapPages(): PageMeta[] {
   return [
     home.meta,
-    servicesIndex.meta,
-    ...services.map((service) => service.meta),
+    hireTalentOverview.meta,
+    engagementModelsPage.meta,
+    ...(skillAreasPageIndexable() ? [skillAreasPage.meta] : []),
+    howWeWork.meta,
+    requestTalentPage.meta,
+    jobSeekers.list.meta,
+    jobSeekers.resume.meta,
+    jobSeekers.faq.meta,
+    fraudAlert.meta,
+    ...(solutionsPageIndexable() ? [solutions.meta] : []),
     about.meta,
-    careers.meta,
     contact.meta,
+    eeoPage.meta,
+    accessibilityPage.meta,
     ...[privacy, terms].filter((doc) => isShown(doc)).map((doc) => doc.meta),
   ];
 }
 
-type JsonLdObject = { [key: string]: string | JsonLdObject | readonly string[] };
+/** One path per open role (`status: "open"`); closed roles keep their page but leave the sitemap. */
+export function sitemapJobPaths(): string[] {
+  return openJobs().map((job) => jobPath(job));
+}
+
+type JsonLdValue = string | number | boolean | JsonLdObject | readonly string[] | readonly JsonLdObject[];
+type JsonLdObject = { [key: string]: JsonLdValue };
 
 /**
  * schema.org Organization built only from confirmed company facts. Name and

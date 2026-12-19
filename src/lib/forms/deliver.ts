@@ -1,4 +1,10 @@
-import type { ApplicationSubmission, ContactSubmission } from "./schemas";
+import type {
+  ApplicationSubmission,
+  ContactSubmission,
+  JobApplicationSubmission,
+  RequestTalentSubmission,
+  ResumeSubmission,
+} from "./schemas";
 
 /**
  * The one place a validated submission leaves the site.
@@ -11,11 +17,14 @@ import type { ApplicationSubmission, ContactSubmission } from "./schemas";
  * "failed" }` when the provider errors.
  */
 
-export type SubmissionKind = "contact" | "application";
+export type SubmissionKind = "contact" | "application" | "request-talent" | "resume" | "job-application";
 
 export type SubmissionData = {
   contact: ContactSubmission;
   application: ApplicationSubmission;
+  "request-talent": RequestTalentSubmission;
+  resume: ResumeSubmission;
+  "job-application": JobApplicationSubmission;
 };
 
 export type DeliveryResult = { ok: true } | { ok: false; reason: "not_configured" | "failed" };

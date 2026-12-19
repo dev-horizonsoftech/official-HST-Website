@@ -1,68 +1,84 @@
 import { contact } from "@/content/contact";
-import { confirmed } from "@/lib/content";
+import { confirmed, resolveText, shown } from "@/lib/content";
 import { fieldCopy, formChrome, formOutcome } from "@/lib/forms/copy";
 import { buildMetadata } from "@/lib/metadata";
-import { Grid } from "@/components/layout/Grid";
-import { Section } from "@/components/layout/Section";
-import { ContactForm } from "@/components/forms/ContactForm";
+import { ContactForm, type ContactTopicCopy } from "@/components/forms/ContactForm";
+import { Cells, NightBlocks, PageHero, RowList, type RowItem } from "@/components/home/night";
 import { ArrowLink } from "@/components/ui/arrow-link";
-import { BoxedCard } from "@/components/ui/card";
-import { FactList, PageHeader, ProcessSteps, SectionHeading, sectionContentSpacing } from "@/components/sections";
+import { FormSplit } from "@/components/sections";
 
 export const metadata = buildMetadata(contact.meta);
 
-/** Contact marker on the horizon (design pages.md section 4). */
-const CONTACT_MARKER = 88;
+const { form, offices, shortcuts, fraud } = contact;
 
-export default function ContactPage() {
-  const { form, details, whatHappens, careersLine } = contact;
-  // The aside heading shows only when at least one contact fact is confirmed.
-  const hasDetails = details.items.some((item) => confirmed(item.value));
+/*
+ * Topic options: strict on purpose. A gated topic (supplier, C18) stays out of
+ * the select even in review mode, because an option cannot carry the review
+ * tag and the server rejects the value until formOptions lists it.
+ */
+const topicCopy: ContactTopicCopy = {
+  options: shown(form.topics).map(({ value, label }) => ({ value, label })),
+  placeholder: form.placeholder,
+  companyRequiredFor: form.companyRequiredFor,
+  notes: form.topicNotes,
+  messageHelp: { verification: form.verificationHelp },
+};
 
+/* Strict gate (HS-089): the reply promise and every office row show only once confirmed. */
+const lead = resolveText([contact.lead, ...contact.replyLine]);
+const officeRows: RowItem[] = offices.items.flatMap((item) => {
+  const value = confirmed(item.value);
+  if (!value) return [];
+  const href = confirmed(item.href);
+  return [{ kind: item.label, title: value, href: href ?? undefined }];
+});
+
+function Form() {
   return (
-    <>
-      <PageHeader eyebrow={contact.eyebrow} title={contact.h1} lead={contact.lead} marker={CONTACT_MARKER} />
+    <ContactForm
+      fields={fieldCopy(form.fields)}
+      topics={topicCopy}
+      outcome={formOutcome(form)}
+      chrome={formChrome()}
+    />
+  );
+}
 
-      <Section id={form.id} labelledBy={`${form.id}-title`}>
-        <Grid>
-          <div className="col-span-4 md:col-span-8 lg:col-span-7">
-            <SectionHeading id={`${form.id}-title`} title={form.heading} />
-            <div className="mt-10 lg:mt-12">
-              <ContactForm
-                fields={fieldCopy(form.fields)}
-                outcome={formOutcome(form)}
-                chrome={formChrome()}
-              />
-            </div>
-          </div>
+/** pages.md section 2: night hero, then Cells (`.shortcuts`), FormSplit (`.form`), RowList (`.offices`). */
+export default function ContactPage() {
+  return (
+    <NightBlocks>
+      <PageHero id="contact-title" label={contact.eyebrow} title={contact.h1} lead={lead} />
 
-          <aside
-            aria-labelledby={hasDetails ? `${details.id}-title` : undefined}
-            className="col-span-4 mt-14 md:col-span-8 lg:col-span-4 lg:col-start-9 lg:mt-0"
-          >
-            {hasDetails ? (
-              <BoxedCard className="mb-6">
-                <h2 id={`${details.id}-title`} className="text-h4">
-                  {details.heading}
-                </h2>
-                <div className="mt-4">
-                  <FactList facts={details.items} layout="stacked" />
-                </div>
-              </BoxedCard>
-            ) : null}
-            <p className="text-meta">
-              <ArrowLink href={careersLine.href}>{careersLine.label}</ArrowLink>
-            </p>
-          </aside>
-        </Grid>
-      </Section>
+      <Cells
+        tone="day"
+        columns={4}
+        head={{ id: `${shortcuts.id}-title`, label: shortcuts.label, title: shortcuts.heading }}
+        cells={shortcuts.items.map((item) => ({ title: item.title, body: item.body, links: [item.link] }))}
+      />
 
-      <Section surface="stone" id={whatHappens.id} labelledBy={`${whatHappens.id}-title`}>
-        <SectionHeading id={`${whatHappens.id}-title`} title={whatHappens.heading} />
-        <div className={sectionContentSpacing}>
-          <ProcessSteps steps={whatHappens.steps} />
-        </div>
-      </Section>
-    </>
+      <FormSplit
+        id={`${form.id}-title`}
+        anchor={form.id}
+        label={contact.eyebrow}
+        title={form.heading}
+        aside={
+          <p className="flex flex-col items-start gap-1 text-base/[1.7] font-light">
+            {fraud.text}
+            <ArrowLink href={fraud.link.href}>{fraud.link.label}</ArrowLink>
+          </p>
+        }
+      >
+        {/* One form; the `?topic=` prefill is read on the client (useQueryParam). */}
+        <Form />
+      </FormSplit>
+
+      <RowList
+        tone="night"
+        head={{ id: `${offices.id}-title`, label: contact.eyebrow, title: offices.heading }}
+        rows={officeRows}
+        empty={offices.fallback}
+      />
+    </NightBlocks>
   );
 }

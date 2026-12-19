@@ -9,14 +9,19 @@ const VIEW_WIDTH = 1200;
 const heights = {
   hero: "h-50 md:h-70 lg:h-90",
   compact: "h-30 md:h-40 lg:h-50",
+  /** Absolute fill of the bottom 45% of the HeroFramed panel. */
+  frame: "absolute inset-x-0 bottom-0 h-[45%]",
 } as const;
 
 type HorizonFieldProps = {
-  variant: "hero" | "compact";
+  variant: keyof typeof heights;
   /** Marker position in percent of the width, or null for no marker (404). */
   marker: number | null;
-  /** "ink" multiplies line opacity by 0.8 for the footer. */
-  surface?: "light" | "ink";
+  /**
+   * "ink" multiplies line opacity by 0.8 (footer). "ink-hero" draws paper lines at
+   * 0.8 opacity with the horizon line at 0.6, inside the HeroFramed panel.
+   */
+  surface?: "light" | "ink" | "ink-hero";
   className?: string;
 };
 
@@ -36,13 +41,13 @@ export function HorizonField({ variant, marker, surface = "light", className }: 
   return (
     <div
       aria-hidden="true"
-      className={cn("pointer-events-none relative w-full overflow-hidden", heights[variant], className)}
+      className={cn("pointer-events-none w-full overflow-hidden", variant !== "frame" && "relative", heights[variant], className)}
     >
       <svg
         viewBox={`0 0 ${VIEW_WIDTH} 480`}
         preserveAspectRatio="none"
         focusable="false"
-        className={cn("absolute inset-0 size-full text-foreground", surface === "ink" && "opacity-80")}
+        className={cn("absolute inset-0 size-full text-foreground", surface !== "light" && "opacity-80")}
       >
         <line
           x1="0"
@@ -51,7 +56,7 @@ export function HorizonField({ variant, marker, surface = "light", className }: 
           y2={HORIZON_Y}
           stroke="currentColor"
           strokeWidth="1.25"
-          strokeOpacity="0.85"
+          strokeOpacity={surface === "ink-hero" ? "0.75" : "0.85"}
           vectorEffect="non-scaling-stroke"
           className="animate-hf-draw"
           style={lineStyle(0)}

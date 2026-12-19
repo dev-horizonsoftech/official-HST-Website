@@ -1,28 +1,18 @@
-import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 
-/** Display: h1, h2, statements. Variable weight with the optical-size axis. */
-export const newsreader = Newsreader({
+/** The one family (kora-replica.md section 2): headings 400, running text 600. Variable weight. */
+export const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-manrope",
 });
 
-/** Body and UI. Variable weight 400 to 700. */
-export const instrumentSans = Instrument_Sans({
+/** Small labels only (docs/design/v3/direction.md section 2), read through the `--font-label` token.
+ *  Variable weight: labels render at 300 and the menu date at 200 (direction.md section 7b). */
+export const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-instrument-sans",
+  variable: "--font-geist-mono",
 });
 
-/** Eyebrows, numerals, meta. Small labels only, so not preloaded. */
-export const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500"],
-  preload: false,
-  variable: "--font-plex-mono",
-});
-
-export const fontVariables = [newsreader.variable, instrumentSans.variable, plexMono.variable].join(" ");
+export const fontVariables = `${manrope.variable} ${geistMono.variable}`;

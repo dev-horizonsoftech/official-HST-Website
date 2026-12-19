@@ -2,202 +2,124 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { domAnimation, LazyMotion, m, useReducedMotion } from "motion/react";
 import type { Link as NavLink } from "@/content/types";
-import { indexLabel } from "@/lib/content";
-import { duration, ease, menu } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { Container } from "./Container";
 import { isCurrentPath } from "./NavLinks";
-import { Wordmark } from "./Wordmark";
+
+export type HeaderDoors = {
+  /** The page's strong action. */
+  primary: NavLink;
+  /** Optional second door. */
+  secondary?: NavLink;
+};
 
 type MobileMenuProps = {
   items: readonly NavLink[];
-  cta: NavLink;
-  companyName: string;
+  doors: HeaderDoors;
   labels: { menu: string; close: string; title: string };
   /** Confirmed contact email, or undefined to omit the line. */
   email?: string;
 };
 
 /**
- * Full-screen menu below `lg`, built on the native modal <dialog>: the rest of
- * the page is inert while open (focus stays inside), Escape closes it, and
- * focus returns to the Menu button. Page scroll is locked while open.
+ * Mobile menu (research section 4, kora-replica.md section 3): the white pill expands
+ * downward into a panel; links fade in sliding down 40px; the three bars morph to an X.
+ * A disclosure, not a modal (as the reference: no overlay, page still scrolls), but with
+ * a real button, `aria-expanded`, Escape to close and focus returned to the button.
+ * Renders the toggle plus the panel; the panel sits under the pill row.
  */
-export function MobileMenu({ items, cta, companyName, labels, email }: MobileMenuProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+export function MobileMenu({ items, doors, labels, email }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const reduceMotion = useReducedMotion();
-  const dialogId = useId();
+  const reduceMotion = useReducedMotion() ?? false;
+  const panelId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const close = useCallback(() => {
-    dialogRef.current?.close();
-  }, []);
-
-  const show = () => {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-    dialog.showModal();
-    closeRef.current?.focus();
-    document.documentElement.style.overflow = "hidden";
-    setOpen(true);
-  };
-
-  // Native "close" fires for Escape and for close(); restore scroll and focus.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const handleClose = () => {
-      document.documentElement.style.overflow = "";
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    dialog.addEventListener("close", handleClose);
-    return () => dialog.removeEventListener("close", handleClose);
-  }, []);
-
-  // Close when the route changes (a link inside the menu was followed).
-  useEffect(() => {
-    close();
-  }, [pathname, close]);
-
-  // Close if the viewport grows to desktop while the menu is open.
+  // Grew to desktop: close.
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 64rem)");
-    const handleChange = () => {
-      if (desktop.matches) close();
-    };
-    desktop.addEventListener("change", handleChange);
-    return () => desktop.removeEventListener("change", handleChange);
-  }, [close]);
+    const onChange = () => desktop.matches && setOpen(false);
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
 
-  // Content stays mounted (so focus can land on Close at once) and animates on `open`.
-  const itemMotion = (index: number) =>
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+  };
+
+  const item = (index: number) =>
     reduceMotion
       ? {}
       : {
-          initial: false as const,
-          animate: open ? { opacity: 1, y: 0 } : { opacity: 0, y: menu.y },
-          transition: open
-            ? { duration: menu.itemDuration, ease: ease.out, delay: index * menu.stagger }
-            : { duration: 0 },
+          initial: { opacity: 0, y: -40 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: duration.reveal, ease: ease.out, delay: 0.05 + index * 0.04 },
         };
 
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={dialogId}
-        aria-haspopup="dialog"
-        onClick={show}
-        className="-mr-3 inline-flex min-h-11 min-w-11 items-center gap-2 px-3 text-[0.9375rem] font-medium text-foreground"
-      >
-        {labels.menu}
-        <MenuIcon />
-      </button>
-
-      <dialog
-        ref={dialogRef}
-        id={dialogId}
-        aria-label={labels.title}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-paper p-0 text-foreground backdrop:bg-transparent"
-      >
-        <motion.div
-          initial={false}
-          animate={reduceMotion || open ? { opacity: 1 } : { opacity: 0 }}
-          transition={open ? { duration: duration.fast, ease: ease.inOut } : { duration: 0 }}
-          className="min-h-full pb-12"
+    <LazyMotion features={domAnimation} strict>
+      <div onKeyDown={onKeyDown} className="contents">
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={open ? labels.close : labels.menu}
+          onClick={() => setOpen((value) => !value)}
+          className="relative inline-flex size-8.5 items-center justify-center rounded-full bg-ink text-cream"
         >
-            <Container className="flex h-header items-center justify-between">
-              <Wordmark name={companyName} />
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={close}
-                className="-mr-3 inline-flex min-h-11 min-w-11 items-center gap-2 px-3 text-[0.9375rem] font-medium text-foreground"
-              >
-                {labels.close}
-                <CloseIcon />
-              </button>
-            </Container>
+          <span aria-hidden="true" className={cn("relative block h-3 w-4 transition-transform duration-(--dur-reveal) ease-snap", open && "motion-safe:rotate-180")}>
+            <span className={cn("absolute inset-x-0 top-0 h-0.5 rounded-full bg-current transition-transform duration-(--dur-base)", open && "translate-y-[5px] rotate-45")} />
+            <span className={cn("absolute inset-x-0 top-[5px] h-0.5 rounded-full bg-current transition-opacity duration-(--dur-base)", open && "opacity-0")} />
+            <span className={cn("absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-current transition-transform duration-(--dur-base)", open && "-translate-y-[5px] -rotate-45")} />
+          </span>
+        </button>
 
-            <Container>
-              <nav aria-label={labels.title}>
-                <ul className="mt-4 border-t border-border">
-                  {items.map((item, index) => {
-                    const current = isCurrentPath(pathname, item.href);
-                    return (
-                      <motion.li key={item.href} {...itemMotion(index)}>
-                        <Link
-                          href={item.href}
-                          onClick={close}
-                          aria-current={current ? "page" : undefined}
-                          className="flex h-16 items-center gap-4 border-b border-border"
-                        >
-                          <span aria-hidden="true" className="w-6 font-mono text-eyebrow text-signal-text">
-                            {indexLabel(index + 1)}
-                          </span>
-                          <span
-                            className={cn(
-                              "font-display text-[2rem] leading-[1.1] tracking-[-0.015em]",
-                              current && "underline decoration-signal decoration-2 underline-offset-[0.2em]",
-                            )}
-                          >
-                            {item.label}
-                          </span>
-                        </Link>
-                      </motion.li>
-                    );
-                  })}
-                </ul>
-              </nav>
-
-              <motion.div {...itemMotion(items.length)} className="mt-10">
-                <Link
-                  href={cta.href}
-                  onClick={close}
-                  data-motion="transform"
-                  className={cn(buttonVariants({ variant: "primary", size: "md" }), "w-full")}
-                >
-                  {cta.label}
+        {open ? (
+          <nav id={panelId} aria-label={labels.title} className="absolute inset-x-0 top-full -mt-4 rounded-b-lg bg-white px-4 pt-6 pb-4">
+            <ul className="flex flex-col">
+              {items.map((link, index) => {
+                const current = isCurrentPath(pathname, link.href);
+                return (
+                  <m.li key={link.href} {...item(index)}>
+                    <Link
+                      href={link.href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className="flex h-10.25 items-center rounded-full px-2 text-lead text-ink"
+                    >
+                      {link.label}
+                    </Link>
+                  </m.li>
+                );
+              })}
+            </ul>
+            <m.div {...item(items.length)} className="mt-4 flex flex-col gap-2">
+              <Link href={doors.primary.href} onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "accent", size: "lg" }), "w-full justify-between")}>
+                <span className="relative z-10">{doors.primary.label}</span>
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-tile" />
+              </Link>
+              {doors.secondary ? (
+                <Link href={doors.secondary.href} onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "w-full")}>
+                  {doors.secondary.label}
                 </Link>
-              </motion.div>
-
-              {email ? (
-                <p className="mt-6 font-mono text-meta text-soft">
-                  <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center">
-                    {email}
-                  </a>
-                </p>
               ) : null}
-            </Container>
-        </motion.div>
-      </dialog>
-    </>
-  );
-}
-
-/** Two-line menu icon: 16px lines, 6px apart. */
-function MenuIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <path d="M2 7h16M2 13h16" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
+              {email ? (
+                <a href={`mailto:${email}`} className="mt-2 inline-flex min-h-11 items-center px-2 text-small text-ink-muted">
+                  {email}
+                </a>
+              ) : null}
+            </m.div>
+          </nav>
+        ) : null}
+      </div>
+    </LazyMotion>
   );
 }

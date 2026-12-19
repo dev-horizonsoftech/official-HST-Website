@@ -1,39 +1,61 @@
 /**
- * Motion tokens for motion/react, mirrored from the CSS variables in
- * globals.css (--dur-*, --ease-*). Seconds, because Motion takes seconds.
+ * Motion tokens for motion/react (mobile menu, StickyAsk bar, filter sheet),
+ * mirrored from the CSS variables in globals.css (--dur-*, --ease-*, --stagger-*).
+ * Seconds, because Motion takes seconds. Reveals are CSS (see RevealObserver).
  */
 export const duration = {
   instant: 0.12,
   fast: 0.2,
   base: 0.32,
-  slow: 0.64,
-  draw: 0.9,
+  panel: 0.28,
+  reveal: 0.7,
+  card: 0.64,
+  draw: 1.2,
 } as const;
 
 export const ease = {
-  out: [0.25, 1, 0.5, 1],
+  out: [0.16, 1, 0.3, 1],
+  snap: [0.25, 1, 0.5, 1],
   in: [0.5, 0, 0.75, 0],
   inOut: [0.65, 0, 0.35, 1],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 
-/** Scroll reveal: opacity 0 to 1, y 12px to 0. */
-export const reveal = {
-  y: 12,
-  duration: duration.slow,
-  /** Delay between staggered children, capped at 6 children. */
-  stagger: 0.06,
-  maxStaggered: 6,
-  viewportAmount: 0.2,
+/**
+ * The reference hero's springs, measured (hero-motion-spec.md sections 3 and 5),
+ * as Motion transitions. `a`: overdamped, 93% at 0.4s, no overshoot. `door`: the
+ * doors' entrance. `hover`: the button's icon block, about 2px of overshoot.
+ */
+export const heroSpring = {
+  a: { type: "spring", stiffness: 400, damping: 65, mass: 1 },
+  door: { type: "spring", bounce: 0.2, duration: 0.6 },
+  hover: { type: "spring", bounce: 0.2, duration: 0.4 },
 } as const;
 
-/** Mobile menu links: y 8px to 0, 40ms stagger, 280ms each. */
-export const menu = {
-  y: 8,
-  stagger: 0.04,
-  itemDuration: 0.28,
+export const stagger = {
+  word: 0.03,
+  item: 0.08,
+  menu: 0.04,
 } as const;
 
-/** Delay for the n-th (0-based) staggered child, capped. */
-export function staggerDelay(index: number, base = 0): number {
-  return base + Math.min(index, reveal.maxStaggered - 1) * reveal.stagger;
+/**
+ * The reference's slow scroll-in fade (HS-073; anim-audit/motion-audit.md section 2):
+ * 50% at 100 ms, 90% at 333 ms, 99% at 667 ms. Opacity only. The quick profile is `heroSpring.hover`.
+ */
+export const fadeSpring = { type: "spring", stiffness: 400, damping: 60, mass: 1 } as const;
+
+/**
+ * The night menu's drop (motion-audit.md section 6, HS-073): each half travels from
+ * translateY(-100%) to 0 on open and back out the top on close, ease in-out, no fade.
+ * Left half 0.45s; right half 0.58s, starting 0.08s later. Seconds.
+ */
+export const menuDrop = {
+  ease: [0.44, 0, 0.56, 1],
+  left: { duration: 0.45, delay: 0 },
+  right: { duration: 0.58, delay: 0.08 },
+} as const;
+
+/** CSS `translate` transition for one half of the menu drop. */
+export function menuDropTransition(half: "left" | "right"): string {
+  const { duration: seconds, delay } = menuDrop[half];
+  return `translate ${seconds}s cubic-bezier(${menuDrop.ease.join(", ")}) ${delay}s`;
 }

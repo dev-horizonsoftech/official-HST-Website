@@ -1,24 +1,25 @@
 import type { Link, RichText } from "./types";
 
-/**
- * Copy for the 404 and error screens. docs/copy has none, so this is
- * engineer-drafted functional copy in the site voice, pending hs-cmo review.
- */
+/** 404 and error screens. Copy: docs/copy-v2/system.md, "Not found" and "Error pages". */
 export const notFound = {
   eyebrow: "404",
-  title: "There is nothing at this address",
-  lead: "The link may be old or mistyped. These pages will get you where you were going." satisfies RichText,
+  /** h1, and the document title through the root template ("Page not found | Horizon Softech"). */
+  title: "Page not found",
+  lead: "That page does not exist or has moved. Try one of these." satisfies RichText,
   links: [
+    { label: "Hire talent", href: "/hire-talent" },
+    { label: "Find jobs", href: "/jobs" },
+    { label: "Contact us", href: "/contact" },
     { label: "Home", href: "/" },
-    { label: "Services", href: "/services" },
-    { label: "Contact", href: "/contact" },
   ] satisfies Link[],
 } as const;
 
 export const errorPage = {
   eyebrow: "Error",
-  title: "This page did not load",
-  lead: "Something went wrong on our side. Try again, or go back to the home page.",
+  title: "Something went wrong",
+  lead: "We could not load this page. Try again, or go to the home page.",
   retryLabel: "Try again",
   homeLink: { label: "Home", href: "/" } satisfies Link,
+  /** Visually hidden loading text. */
+  loading: "Loading",
 } as const;

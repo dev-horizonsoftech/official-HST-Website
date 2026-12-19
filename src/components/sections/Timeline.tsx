@@ -46,7 +46,7 @@ export function Timeline({ milestones }: TimelineProps) {
             )}
             style={{ transform: "translate(-50%, -50%)" }}
           />
-          <p className="font-mono text-meta text-signal-text">{milestone.year}</p>
+          <p className="meta text-signal-text">{milestone.year}</p>
           <h3 className="mt-2 lg:mt-6">{milestone.title}</h3>
           <p className="mt-2 text-soft">{resolveText(milestone.body)}</p>
         </li>

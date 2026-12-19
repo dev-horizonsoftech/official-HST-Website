@@ -1,5 +1,72 @@
 import type { Fact, Gated, RichText } from "@/content/types";
 
+/*
+ * Two tiers of gate:
+ *
+ * 1. Strict (`confirmed`, `isShown`, `shown`, `richParts`, `resolveText`):
+ *    production semantics everywhere, always. Metadata, JSON-LD, the sitemap,
+ *    robots and any component that cannot tag what it shows use these.
+ *
+ * 2. Review-aware (`reveal`, `revealFact`, `revealed`, `reviewParts`,
+ *    `isUnconfirmed`): identical to strict, except in local REVIEW MODE, where
+ *    they also return unconfirmed content so the sponsor can judge a full page.
+ *    Only renderers that tag what they reveal (`UnconfirmedTag`, `Gate`,
+ *    `RichTextView`, and the list components) call these. The badge itself
+ *    only renders with HS_REVIEW=tags.
+ *
+ * Review mode is on only when NODE_ENV is not "production" AND HS_REVIEW is set:
+ *   HS_REVIEW=1     reveals unconfirmed (and sample) content with no per-item
+ *                   tag; one fixed ReviewIndicator pill shows on every page.
+ *   HS_REVIEW=tags  the same, plus an "Unconfirmed" badge on each revealed piece.
+ * `next build` sets NODE_ENV to "production" and inlines it, so a production
+ * build ignores both values completely.
+ */
+
+/** True only in local review mode (HS_REVIEW=1 or tags). Read at call time so tests can stub the env. */
+export function isReviewMode(): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+  return process.env.HS_REVIEW === "1" || process.env.HS_REVIEW === "tags";
+}
+
+/** True only with HS_REVIEW=tags in development: each revealed piece carries a badge. */
+export function isReviewTagging(): boolean {
+  return isReviewMode() && process.env.HS_REVIEW === "tags";
+}
+
+/** How a gated block renders: confirmed, revealed in review mode (tag it), or not at all. */
+export type RevealState = "confirmed" | "unconfirmed" | null;
+
+/** Review-aware `isShown`: "unconfirmed" only in review mode. */
+export function reveal(block: Gated | undefined | null): RevealState {
+  if (!block) return null;
+  if (block.confirm === undefined) return "confirmed";
+  return isReviewMode() ? "unconfirmed" : null;
+}
+
+/** True for a block or fact that still carries a confirm note (inside review mode: tag it). */
+export function isUnconfirmed(block: Gated | undefined | null): boolean {
+  return Boolean(block) && block?.confirm !== undefined;
+}
+
+/** Review-aware `shown`: in review mode unconfirmed items stay in (tag each with `isUnconfirmed`). */
+export function revealed<T extends Gated>(items: readonly T[]): T[] {
+  return isReviewMode() ? [...items] : shown(items);
+}
+
+/**
+ * Review-aware `confirmed`: the value plus whether it is only shown because of
+ * review mode. A null value never renders, in any mode.
+ */
+export function revealFact<T>(
+  fact: Fact<T> | T | undefined,
+): { value: NonNullable<T>; unconfirmed: boolean } | undefined {
+  if (fact === undefined || fact === null) return undefined;
+  if (!isFact<T>(fact)) return { value: fact as NonNullable<T>, unconfirmed: false };
+  if (fact.value === null || fact.value === undefined) return undefined;
+  if (fact.confirm === undefined) return { value: fact.value as NonNullable<T>, unconfirmed: false };
+  return isReviewMode() ? { value: fact.value as NonNullable<T>, unconfirmed: true } : undefined;
+}
+
 /**
  * The single gate for unconfirmed facts: returns the value only when the fact
  * has no `confirm` note and a non-null value. Everything that renders a Fact
@@ -24,16 +91,56 @@ export function shown<T extends Gated>(items: readonly T[]): T[] {
   return items.filter((item) => isShown(item));
 }
 
-/** Joins the confirmed segments of a RichText into a plain string. */
+/** Joins the confirmed segments of a RichText into a plain string (a highlight becomes plain text). Strict in every mode. */
 export function resolveText(text: RichText | undefined): string {
-  if (text === undefined) return "";
-  if (typeof text === "string") return text;
-  return text
-    .map((segment) => {
-      if (typeof segment === "string") return segment;
-      return confirmed(segment) ?? segment.fallback ?? "";
-    })
+  return richParts(text)
+    .map((part) => part.text)
     .join("");
+}
+
+/**
+ * A resolved piece of RichText: plain text, or the page's one highlighted
+ * phrase. `unconfirmed` is set only by `reviewParts` in review mode.
+ */
+export type RichPart = { kind: "text" | "highlight"; text: string; unconfirmed?: boolean };
+
+/**
+ * The confirmed pieces of a RichText, in order, with adjacent plain text
+ * merged. `resolveText` joins them. Strict in every mode.
+ */
+export function richParts(text: RichText | undefined): RichPart[] {
+  return parts(text, false);
+}
+
+/**
+ * Review-aware `richParts`: in review mode an unconfirmed segment renders
+ * with its own value, marked `unconfirmed` so `RichTextView` can tag it.
+ */
+export function reviewParts(text: RichText | undefined): RichPart[] {
+  return parts(text, isReviewMode());
+}
+
+function parts(text: RichText | undefined, review: boolean): RichPart[] {
+  if (text === undefined) return [];
+  if (typeof text === "string") return text === "" ? [] : [{ kind: "text", text }];
+  const result: RichPart[] = [];
+  for (const segment of text) {
+    let part: RichPart;
+    if (typeof segment === "string") part = { kind: "text", text: segment };
+    else if (isHighlight(segment)) part = { kind: "highlight", text: segment.highlight };
+    else if (review && segment.confirm !== undefined && segment.value)
+      part = { kind: "text", text: segment.value, unconfirmed: true };
+    else part = { kind: "text", text: confirmed(segment) ?? segment.fallback ?? "" };
+    if (part.text === "") continue;
+    const last = result[result.length - 1];
+    if (part.kind === "text" && !part.unconfirmed && last?.kind === "text" && !last.unconfirmed) last.text += part.text;
+    else result.push(part);
+  }
+  return result;
+}
+
+function isHighlight(value: unknown): value is { highlight: string } {
+  return typeof value === "object" && value !== null && "highlight" in value;
 }
 
 /**

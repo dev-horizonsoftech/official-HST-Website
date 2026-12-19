@@ -1,49 +1,105 @@
 /*
- * Horizon Softech — design tokens ("Ink & Horizon")
- * Source of truth: docs/design/design-system.md (hs-cdo, HS-009, 2026-11-24)
- * Paste as the full body of src/app/globals.css. Only hs-cdo changes values here.
- *
- * Fonts (src/app/layout.tsx, next/font/google, subsets: ["latin"], display: "swap"):
- *   Newsreader      variable wght 200–800 + opsz axis   style ["normal","italic"]  axes ["opsz"]  variable "--font-newsreader"
- *   Instrument_Sans variable wght 400–700               style ["normal"]                          variable "--font-instrument-sans"
- *   IBM_Plex_Mono   static weights ["400","500"]         style ["normal"]                          variable "--font-plex-mono"
- * Put all three `.variable` classNames on <html>. Preload Instrument Sans and Newsreader (default);
- * set `preload: false` on IBM Plex Mono (used only for small labels).
- *
- * Light theme only for launch. Dark "ink" surfaces exist as a scoped section treatment
- * (.surface-ink), not as a dark mode. Do not add a prefers-color-scheme block.
+ * Horizon Softech — design tokens v3 ("reference A replica", docs/design/v2/kora-replica.md, 2026-11-25)
+ * Paste as the full body of src/app/globals.css. Values: kora-replica.md sections 1 and 2.
+ * Font (src/lib/fonts.ts): Manrope, variable, next/font/google, variable "--font-manrope". Nothing else.
+ * Earlier token NAMES are kept as aliases (re-pointed values) so existing components keep compiling.
+ * Light theme only. Photo, ink and green are SURFACES (inset panels), not a dark mode.
  */
 
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* 1. Brand tokens (fixed values). Default Tailwind palette removed:   */
-/*    only these colors exist, so `text-blue-500` and friends fail.    */
+/* 1. Brand tokens. Default Tailwind palette removed.                  */
 /* ------------------------------------------------------------------ */
 @theme {
   --color-*: initial;
 
-  /* Neutrals: paper and ink */
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-paper: #f7f5f0;        /* page background */
-  --color-surface: #ffffff;      /* cards, inputs */
-  --color-stone: #eeebe4;        /* alternate section background, hover fills */
-  --color-ink: #10181f;          /* primary text, primary button, ink bands */
-  --color-ink-hover: #26313a;    /* primary button hover */
-  --color-ink-raised: #18222b;   /* cards on ink bands */
-  --color-ink-soft: #36424c;     /* secondary text, nav links */
-  --color-ink-muted: #5a646d;    /* tertiary text, meta, placeholders */
-  --color-line: #dcd8ce;         /* decorative rules and card borders */
-  --color-line-strong: #8b867b;  /* form control borders (3:1 UI contrast) */
-  --color-ink-line: #2c3640;     /* rules on ink bands */
-  --color-ink-text-muted: #a7b0b8; /* secondary text on ink bands */
+  /* ---- Theme v3 "Night and Paper", additive (docs/design/v3/direction.md, tokens.css).
+     Home hero and header first (HS-057); v2 tokens below stay until their tickets. ---- */
+  --color-night: #060606;                       /* night surface, hero, page default in v3 */
+  --color-night-2: #0b0b0b;                     /* raised night: cards, menu statement panel */
+  --color-night-3: #141414;                     /* night inputs, hovered rows, pause control */
+  --color-on-night: #ffffff;                    /* text and button fill on night */
+  --color-on-night-2: rgb(255 255 255 / 0.68);  /* secondary text and labels on night */
+  --color-on-night-3: rgb(255 255 255 / 0.30);  /* decorative and unfilled statement only, never resting text */
+  --color-night-line: rgb(255 255 255 / 0.14);  /* outlines and row dividers on night */
+  --color-night-hairline: rgb(255 255 255 / 0.06); /* the 25/50/75% grid lines on night */
+  --color-mist: #ededea;                        /* light section surface, menu link panel */
+  --color-mist-2: #e2e2de;                      /* raised light */
+  --color-on-mist: #0d0d0d;                     /* text and button fill on mist */
+  --color-on-mist-2: rgb(13 13 13 / 0.64);      /* secondary text and labels on mist */
+  --color-mist-hairline: rgb(13 13 13 / 0.10);  /* grid lines on mist */
+  --color-night-scrim: rgb(6 6 6 / 0.35);       /* over pictures behind white text (menu left half); floors 3:1 large, 4.5:1 small */
+  --color-night-scrim-strong: rgb(6 6 6 / 0.70); /* foot gradients under small text on pictures */
+  --color-night-dot: rgb(255 255 255 / 0.10);   /* dotted ground (S2 doors), 1px dots on a 12px pitch */
+  --color-day: #ffffff;                         /* light sections on Home (reference white, under grain) */
+  --color-on-day: #060606;                      /* text and button fill on day */
+  --color-on-day-2: rgb(6 6 6 / 0.64);          /* secondary text and labels on day */
+  --color-day-line: rgb(6 6 6 / 0.12);          /* row dividers and outlines on day */
+  --color-day-hairline: rgb(6 6 6 / 0.06);      /* grid lines on day (measured) */
+  --font-label: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace; /* mono labels only */
 
-  /* Accent: ember. Graphic use only, never body text. */
-  --color-ember: #c4461b;        /* markers, signature graphic, underline decoration */
-  --color-ember-strong: #a13a12; /* accent TEXT on light surfaces, focus ring */
-  --color-ember-soft: #f6e6dc;   /* accent badge background, ::selection */
-  --color-ember-glow: #f2895a;   /* accent text, marker and focus ring on ink */
+  /* ---- Palette v3 (kora-replica.md section 1, measured from reference A) ---- */
+  --color-page: #fcfcfa;           /* page */
+  --color-cream: #f5f5e9;          /* card frames, pills, footer card */
+  --color-tile: #fffffa;           /* white tile inside a cream frame; text on photo and dark */
+  --color-white: #ffffff;          /* nav pill, FAQ item */
+  --color-black: #000000;
+  --color-ink: #242424;            /* text, dark pills, dark panels */
+  --color-ink-deep: #3d3d3d;        /* deep panel tile */
+  --color-ink-deep-2: #1f1f1f;
+  --color-ink-deep-3: #0d0d0d;
+  --color-grey: #616161;           /* muted text; grey half of two-tone headings (6.0:1 on page) */
+  --color-hairline: #e6e6e6;       /* hairline, light tile */
+  --color-green: #5dc39b;          /* accent: buttons, "after" card, green panel, footer flood. Text on it is INK (7.3:1) */
+  --color-on-dark-soft: rgb(255 255 255 / 0.75); /* secondary text on dark and photo */
+  --color-glass: rgb(255 255 255 / 0.35);
+  --color-glass-grey: rgb(227 227 227 / 0.45);
+  --color-glass-ring: rgb(255 255 255 / 0.75);
+  --color-overlay: rgb(0 0 0 / 0.4); /* photo overlay in the hero */
+
+  /* ---- Aliases: earlier names re-pointed so every existing component keeps compiling ---- */
+  --color-paper: #fcfcfa;          /* = page */
+  --color-surface: #ffffff;        /* = white */
+  --color-stone: #f5f5e9;          /* = cream */
+  --color-ink-hover: #3d3d3d;      /* = panel */
+  --color-ink-raised: #1f1f1f;     /* = panel-2 */
+  --color-ink-2: #1f1f1f;
+  --color-ink-3: #3d3d3d;
+  --color-ink-soft: #616161;       /* = grey */
+  --color-ink-muted: #616161;      /* = grey */
+  --color-muted-text: #616161;
+  --color-subtle: rgb(255 255 255 / 0.75);
+  --color-line: #e6e6e6;           /* = hairline */
+  --color-line-strong: rgb(36 36 36 / 0.45); /* control borders, 3:1 on page and white */
+  --color-control-border: rgb(36 36 36 / 0.45);
+  --color-ink-line: #3d3d3d;       /* hairlines on ink */
+  --color-ink-text-muted: rgb(255 255 255 / 0.75);
+  --color-ember: #5dc39b;          /* = green. Label on it is ink */
+  --color-ember-hover: #242424;    /* green pill hover floods to ink (reference: dot scales to fill) */
+  --color-ember-strong: #242424;   /* accent TEXT on light: green fails as text, so ink */
+  --color-ember-soft: #f5f5e9;     /* = cream */
+  --color-ember-mark: #5dc39b;     /* Highlight fill (ink text on it) */
+  --color-ember-glow: #5dc39b;     /* accent on ink (7.3:1 on #242424) */
+  --color-accent-fill: #5dc39b;
+  --color-accent-text: #242424;
+  --color-accent-light: #5dc39b;
+  --color-accent-on-dark: #5dc39b;
+  --color-azure: #242424;
+  --color-azure-soft: #f5f5e9;
+  --color-tint: #f5f5e9;
+  --color-tint-strong: #5dc39b;
+  --color-tint-soft: #f5f5e9;
+
+  /* Colour-field artwork (production fallback for photo slots, MediaSlot) */
+  --color-sky-deep: #16304a;
+  --color-sky: #2d5275;
+  --color-sky-mid: #3d6689;
+  --color-sky-low: #24425f;
+  --color-sky-floor: #172c43;
+  --color-haze: #8fb0c9;
+  --color-sun: #ff9466;
+  --color-sun-core: #fff1e4;
 
   /* Status */
   --color-success: #1d6b44;
@@ -51,94 +107,191 @@
   --color-error: #b42318;
   --color-error-soft: #fbeae8;
 
-  /* Families (fed by next/font variables set on <html>) */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Logo "First light" (docs/design/v2/logo.md, D2 provisional, 2026-12-14). MARK ONLY: never UI, never text. */
+  --color-logo-glow: #f1ffb8;      /* sky stop 0.604, at the horizon edge */
+  --color-logo-lime: #d7f56b;      /* sky stop 0.632 */
+  /* sky stop 0.715 = --color-green (#5dc39b), also the flat fallback for the sky */
+  --color-logo-mid: #2f9e7b;       /* sky stop 0.861; favicon ground on dark browser chrome */
+  --color-logo-deep: #0e5c4d;      /* sky stop 1.000; ground of the on-ink variant */
 
-  /* Type scale. Fluid values hit the stated px at 375px and 1280px viewports. */
-  --text-display: clamp(2.75rem, 1.6rem + 4.9vw, 5.5rem);            /* 44 -> 88px */
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.025em;
-  --text-display--font-weight: 400;
+  /* ---- Type: Manrope only (kora-replica.md section 2). Fluid: exact at 390 and 1440. ---- */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-manrope), ui-sans-serif, system-ui, sans-serif; /* alias: no serif in v3 */
+  --font-mono: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;  /* alias: labels are Manrope */
 
-  --text-h1: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);                    /* 36 -> 64px */
+  --text-display: clamp(3.75rem, 2.3571rem + 5.7143vw, 7.5rem);        /* 60 -> 120  "Services.", "FAQ" */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 500;
+
+  --text-h1: clamp(2.1875rem, 1.1429rem + 4.2857vw, 5rem);             /* 35 -> 80  h1, section h2 */
   --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h1--font-weight: 400;
+  --text-h1--letter-spacing: -0.04em;
+  --text-h1--font-weight: 585;
 
-  --text-h2: clamp(1.75rem, 1.25rem + 2.13vw, 2.75rem);               /* 28 -> 44px */
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -0.015em;
-  --text-h2--font-weight: 400;
+  --text-hero: clamp(2.1875rem, 1.1429rem + 4.2857vw, 5rem);           /* = h1 (Home hero) */
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.04em;
+  --text-hero--font-weight: 585;
 
-  --text-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);                  /* 20 -> 24px */
-  --text-h3--line-height: 1.25;
-  --text-h3--letter-spacing: -0.01em;
-  --text-h3--font-weight: 600;
+  --text-h2: clamp(2.1875rem, 1.1429rem + 4.2857vw, 5rem);             /* 35 -> 80  section h2 */
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.04em;
+  --text-h2--font-weight: 585;
 
-  --text-h4: 1.125rem;                                                /* 18px */
+  --text-statement: clamp(2.1875rem, 1.1429rem + 4.2857vw, 5rem);      /* 35 -> 80  pinned statement */
+  --text-statement--line-height: 1.05;
+  --text-statement--letter-spacing: -0.04em;
+  --text-statement--font-weight: 585;
+
+  --text-panel: clamp(2rem, 1.35rem + 2.6667vw, 3.75rem);              /* 32 -> 60  panel title on photo */
+  --text-panel--line-height: 1.05;
+  --text-panel--letter-spacing: -0.04em;
+  --text-panel--font-weight: 600;
+
+  --text-figure: clamp(3rem, 2.7214rem + 1.1429vw, 3.75rem);           /* 48 -> 60  figure in a figure row (HS-052) */
+  --text-figure--line-height: 1.05;
+  --text-figure--letter-spacing: -0.04em;
+  --text-figure--font-weight: 600;
+
+  --text-heading-lg: clamp(1.75rem, 1.3557rem + 1.619vw, 2.8125rem);   /* 28 -> 45  h3 statement, card heading */
+  --text-heading-lg--line-height: 1.1;
+  --text-heading-lg--letter-spacing: -0.04em;
+  --text-heading-lg--font-weight: 585;
+
+  --text-numeral: clamp(3.5rem, 2.0497rem + 6.1878vw, 7rem);
+  --text-numeral--line-height: 0.9;
+  --text-numeral--letter-spacing: -0.04em;
+  --text-numeral--font-weight: 585;
+
+  --text-title: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);         /* 24 -> 30  card title */
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.04em;
+  --text-title--font-weight: 585;
+
+  --text-h3: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);            /* 24 -> 30  card titles (h3) */
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.04em;
+  --text-h3--font-weight: 585;
+
+  --text-emphasis: 1.5625rem;                                           /* 25/33.75  email, quote */
+  --text-emphasis--line-height: 1.35;
+  --text-emphasis--letter-spacing: -0.03em;
+  --text-emphasis--font-weight: 600;
+
+  --text-h4: 1.25rem;                                                   /* 20/27  small heading, list name */
   --text-h4--line-height: 1.35;
-  --text-h4--letter-spacing: -0.005em;
-  --text-h4--font-weight: 600;
+  --text-h4--letter-spacing: -0.03em;
+  --text-h4--font-weight: 585;
 
-  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);          /* 18 -> 21px */
-  --text-lead--line-height: 1.55;
-  --text-lead--letter-spacing: -0.005em;
-  --text-lead--font-weight: 400;
+  --text-lead-hero: 1.25rem;                                            /* 20/27  hero lead */
+  --text-lead-hero--line-height: 1.35;
+  --text-lead-hero--letter-spacing: -0.03em;
+  --text-lead-hero--font-weight: 600;
 
-  --text-body: 1.0625rem;                                             /* 17px */
-  --text-body--line-height: 1.65;
-  --text-body--font-weight: 400;
+  --text-menu: 1.875rem;                                                /* 30/39  footer and mobile menu links */
+  --text-menu--line-height: 1.3;
+  --text-menu--letter-spacing: -0.04em;
+  --text-menu--font-weight: 600;
 
-  --text-small: 0.875rem;                                             /* 14px */
+  --text-lead: 1.0625rem;                                               /* 17/25.5  lead, FAQ question, big button */
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.03em;
+  --text-lead--font-weight: 600;
+
+  --text-body: 0.9375rem;                                               /* 15/22.5  body, nav, button */
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.03em;
+  --text-body--font-weight: 600;
+
+  --text-ui: 0.9375rem;                                                 /* 15/22.5  buttons, nav */
+  --text-ui--line-height: 1.5;
+  --text-ui--letter-spacing: -0.03em;
+  --text-ui--font-weight: 600;
+
+  --text-field: 0.9375rem;
+  --text-field--line-height: 1.5;
+  --text-field--letter-spacing: -0.03em;
+  --text-field--font-weight: 600;
+
+  --text-card-title: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);    /* = title */
+  --text-card-title--line-height: 1.3;
+  --text-card-title--letter-spacing: -0.04em;
+  --text-card-title--font-weight: 585;
+
+  --text-small: 0.8125rem;                                              /* 13/19.5  small, chips, labels */
   --text-small--line-height: 1.5;
-  --text-small--font-weight: 400;
+  --text-small--letter-spacing: -0.025em;
+  --text-small--font-weight: 600;
 
-  --text-eyebrow: 0.75rem;                                            /* 12px, mono, uppercase */
-  --text-eyebrow--line-height: 1;
-  --text-eyebrow--letter-spacing: 0.08em;
-  --text-eyebrow--font-weight: 500;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.5;
+  --text-label--letter-spacing: -0.025em;
+  --text-label--font-weight: 600;
 
-  --text-meta: 0.8125rem;                                             /* 13px, mono */
-  --text-meta--line-height: 1.4;
-  --text-meta--letter-spacing: 0.02em;
-  --text-meta--font-weight: 400;
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.5;
+  --text-eyebrow--letter-spacing: -0.025em;
+  --text-eyebrow--font-weight: 600;
 
-  /* Spacing: Tailwind base unit kept (4px). Named rhythm tokens added. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+  --text-meta--letter-spacing: -0.025em;
+  --text-meta--font-weight: 600;
+
+  /* ---- Spacing (kora-replica.md section 1) ---- */
   --spacing: 0.25rem;
-  --spacing-gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);              /* 16 -> 40px page side padding */
-  --spacing-section: clamp(4.5rem, 2.9rem + 6.8vw, 8.5rem);           /* 72 -> 133px section padding-block */
-  --spacing-section-sm: clamp(3.5rem, 2.6rem + 3.8vw, 6rem);          /* 56 -> 89px tight sections */
-  --spacing-header: 4rem;                                             /* 64px mobile header height */
-  --spacing-header-lg: 4.5rem;                                        /* 72px desktop header height */
+  --spacing-gutter: clamp(1.25rem, 0.3214rem + 3.8095vw, 3.75rem);     /* 20 -> 60 page gutter */
+  --spacing-frame: clamp(0.625rem, 0.3929rem + 0.9524vw, 1.25rem);     /* 10 -> 20 framed panel inset */
+  --spacing-section: clamp(5rem, 3.5714rem + 5.8571vw, 7.5rem);        /* 80 -> 120 section padding */
+  --spacing-section-sm: clamp(3.75rem, 2.8214rem + 3.8095vw, 5rem);    /* 60 -> 80 heading block to content */
+  --spacing-header: 3.75rem;                                           /* 60 nav pill */
+  --spacing-header-lg: 3.75rem;
+  --spacing-header-top: clamp(1.25rem, 0.8929rem + 1.4286vw, 1.875rem); /* 20 -> 30 pill distance from top */
+  --spacing-header-offset: calc(var(--spacing-header-top) + var(--header-h) + 1.5rem);
+  --spacing-ask-bar: 4.5rem;
 
-  /* Containers (max-w-page, max-w-narrow, max-w-prose) */
-  --container-page: 80rem;     /* 1280px content max (inside gutters) */
-  --container-narrow: 56rem;   /* 896px forms, FAQ */
-  --container-prose: 42rem;    /* 672px long-form, legal */
-  --container-measure: 36rem;  /* 576px lead paragraphs */
+  /* Containers */
+  --container-page: 82.5rem;   /* 1320 content (1440 minus 2 x 60) */
+  --container-narrow: 56rem;
+  --container-prose: 40rem;
+  --container-measure: 25rem;  /* 400 hero lead */
+  --container-pill: 87.5rem;   /* 1400 framed panel */
 
-  /* Radii: near-square. Precision, not softness. */
-  --radius-xs: 2px;   /* badges, checkboxes */
-  --radius-sm: 2px;
-  --radius-md: 4px;   /* buttons, inputs (shadcn default) */
-  --radius-lg: 6px;   /* boxed cards, mobile sheet corners none */
-  --radius-xl: 8px;   /* largest allowed; dialogs */
-  --radius-full: 9999px; /* markers and status dots only */
+  /* ---- Radii (kora-replica.md section 1) ---- */
+  --radius-xs: 0.375rem;       /* 6 checkboxes */
+  --radius-sm: 0.9375rem;      /* 15 tight elements */
+  --radius-md: 1.875rem;       /* 30 inputs, chips, small pills */
+  --radius-lg: 1.875rem;       /* 30 inner tiles, nav pill */
+  --radius-xl: 2.5rem;         /* 40 floating card frame, menu panel, dialogs */
+  --radius-tile: 1.25rem;      /* 20 small floating tile */
+  --radius-panel: 2.5rem;      /* 40 frames and panels */
+  --radius-full: 9999px;
 
-  /* Shadows: almost none. Separation comes from rules and surfaces. */
-  --shadow-xs: 0 1px 0 rgb(16 24 31 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(16 24 31 / 0.05);
-  --shadow-md: 0 1px 2px rgb(16 24 31 / 0.04), 0 8px 24px -12px rgb(16 24 31 / 0.14);
-  --shadow-lg: 0 24px 48px -16px rgb(16 24 31 / 0.28);
+  /* ---- Rings instead of shadows; shadow names kept as aliases ---- */
+  --shadow-ring-ink: 0 0 0 2px #242424;
+  --shadow-ring-cream: 0 0 0 2px #f5f5e9;
+  --shadow-ring-glass: 0 0 0 1px rgb(255 255 255 / 0.75);
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-float: 0 0 0 1px #e6e6e6;
+  --shadow-pill: none;
+  --shadow-field: none;
+  --shadow-card: none;
+  --shadow-showcase: none;
+  --shadow-outline: inset 0 0 0 1px #e6e6e6;
+  --shadow-lg: 0 24px 60px -30px rgb(0 0 0 / 0.35);
 
   /* Easing */
-  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);      /* default for everything entering or responding */
-  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);       /* exits only */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* the mobile sheet */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* reveals, draws: fast start, long tail, no overshoot */
+  --ease-snap: cubic-bezier(0.25, 1, 0.5, 1);      /* hover, press, menu open */
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);        /* exits only */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* sheet slide */
+  /* Card entrance spring: damping 0.8, peak overshoot 1.5% of travel, settled at 100%. */
+  --ease-spring: linear(0, 0.079, 0.249, 0.438, 0.61, 0.749, 0.852, 0.923, 0.969, 0.996, 1.009, 1.014, 1.015, 1.013, 1.01, 1.008, 1.005, 1.003, 1.002, 1.001, 1);
 
-  /* CSS-only animations for the signature graphic (server-rendered, no JS) */
+  /* Load-time CSS animations (server-rendered, no JS) */
   --animate-hf-draw: hf-draw 900ms var(--ease-out) both;
   --animate-hf-marker: hf-marker 400ms var(--ease-out) both;
   --animate-hf-plumb: hf-plumb 600ms var(--ease-out) both;
@@ -158,75 +311,194 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. shadcn/ui semantic variables, mapped to the palette.             */
-/*    `@theme inline` so utilities read the live variable, which lets  */
-/*    .surface-ink and .surface-stone re-scope them per section.       */
+/* 2. Semantic variables (shadcn names) and motion tokens.             */
 /* ------------------------------------------------------------------ */
 :root {
-  --background: #f7f5f0;          /* paper */
-  --foreground: #10181f;          /* ink */
-  --card: #ffffff;
-  --card-foreground: #10181f;
+  --header-h: var(--spacing-header);
+
+  --background: #fcfcfa;           /* v3: page */
+  --foreground: #242424;
+  --card: #f5f5e9;                 /* v3: generic cards read as the cream frame */
+  --card-foreground: #242424;
   --popover: #ffffff;
-  --popover-foreground: #10181f;
-  --primary: #10181f;
-  --primary-foreground: #f7f5f0;
-  --primary-hover: #26313a;
-  --secondary: #eeebe4;
-  --secondary-foreground: #10181f;
-  --muted: #eeebe4;
-  --muted-foreground: #5a646d;
-  --accent: #eeebe4;              /* shadcn "accent" = hover fill, NOT the brand accent */
-  --accent-foreground: #10181f;
+  --popover-foreground: #242424;
+  --primary: #242424;              /* dark pill */
+  --primary-foreground: #f5f5e9;
+  --primary-hover: #3d3d3d;
+  --secondary: #f5f5e9;
+  --secondary-foreground: #242424;
+  --muted: #f5f5e9;
+  --muted-foreground: #616161;
+  --accent: rgb(36 36 36 / 0.06);  /* shadcn "accent" = hover fill, NOT the brand accent */
+  --accent-foreground: #242424;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #dcd8ce;
-  --input: #8b867b;
-  --ring: #a13a12;
-  --radius: 0.25rem;
+  --border: #e6e6e6;
+  --input: rgb(36 36 36 / 0.45);
+  --ring: #242424;                 /* focus ring: 2px ink ring (reference ring language) + light halo */
+  --ring-halo: rgb(252 252 250 / 0.9);
+  --radius: 1.875rem;
 
-  /* Brand-accent semantics that flip on ink */
-  --signal: #c4461b;              /* graphic accent */
-  --signal-text: #a13a12;         /* accent text */
-  --text-soft: #36424c;
+  /* Brand accent semantics that flip per surface */
+  --signal: #5dc39b;               /* green fills, markers */
+  --signal-fill-foreground: #242424; /* ink on green (7.3:1); white fails (2.2:1) */
+  --signal-text: #242424;          /* accent text under 24px: green fails as text on light */
+  --text-soft: #616161;
+  --rule-strong: #242424;
 
-  /* Motion durations (mirror in src/lib/motion.ts as seconds) */
-  --dur-instant: 120ms;  /* color, border, underline */
-  --dur-fast: 200ms;     /* button arrow, icon nudges, sheet fade */
-  --dur-base: 320ms;     /* card hover bar, accordion icon */
-  --dur-slow: 640ms;     /* scroll reveals */
-  --dur-draw: 900ms;     /* signature graphic lines */
+  /* Sky artwork: scrims and dim (v2.1). Scrim colour is a deep sky-black. */
+  --scrim: 0 0 0;               /* rgb triplet, used as rgb(var(--scrim) / a) */
+  --scrim-text: 0.42;              /* text-zone scrim; guarantees >= 5.16:1 white over the haze band */
+  --scrim-dim: 0.45;               /* hero dim layer at end of dwell; static on StatementPin sky */
+
+  /* Motion: durations */
+  --dur-instant: 120ms;            /* color, border, underline, press */
+  --dur-fast: 200ms;               /* arrow nudge, icon rotate, FAQ fade */
+  --dur-base: 320ms;               /* label roll, arrow-circle rotate, StickyAsk bar, card hover inversion */
+  --dur-panel: 280ms;              /* menu panel open */
+  --dur-reveal: 700ms;             /* block reveal, word reveal per word */
+  --dur-card: 640ms;               /* card entrance (spring) */
+  --dur-draw: 1200ms;              /* self-drawing line, Highlight wipe 600ms = half */
+
+  /* Motion: stagger steps */
+  --stagger-word: 30ms;            /* per word, capped at 12 words */
+  --stagger-item: 80ms;            /* per card or row, capped at 6 items */
+  --stagger-menu: 40ms;            /* mobile menu links */
+
+  /* Motion: distances */
+  --reveal-y: 1rem;                /* 16px block reveal */
+  --reveal-y-card: 1.5rem;         /* 24px card entrance */
+  --reveal-scale-card: 0.97;
+  --reveal-y-word: 0.35em;         /* word reveal, relative to type size */
+
+  /* Motion: scroll distances (scroll-linked scenes) */
+  --hero-dwell: 40svh;             /* HeroFramed: scroll spent opening the frame before the curtain arrives */
+  --hero-open-scale: 1.1;          /* clears the 20px inset and 36-40px corners at every viewport >= 768 x 700 (scene floor) */
+  --hero-lift: -18svh;             /* hero content travel while it fades */
+  --track-statement: 200svh;       /* StatementPin track: 100svh stage + 100svh of pinned travel */
+  --track-statement-sm: 170svh;    /* < 768px: 70svh of pinned travel */
+  --panel-rise-scale: 0.96;        /* DarkBand / CtaBand entering */
+  --media-grow-scale: 0.92;        /* HeroCentered media panel at rest */
+  --stack-peek: 1rem;              /* StackingCards: each card sits 16px lower than the one beneath */
 }
 
-.surface-stone {
-  --background: #eeebe4;
-  --card: #ffffff;
-  --muted: #f7f5f0;
-  --accent: #f7f5f0;
+@media (min-width: 64rem) {
+  :root { --header-h: var(--spacing-header-lg); }
+}
+
+/* Resets to the light semantics inside a coloured surface (floating hero card, white cards on sky). */
+/* Light semantics inside a coloured surface (cream floating card on the photo, forms on dark). */
+.surface-paper {
+  --background: #fcfcfa;
+  --foreground: #242424;
+  --card: #f5f5e9;
+  --card-foreground: #242424;
+  --primary: #242424;
+  --primary-foreground: #f5f5e9;
+  --primary-hover: #3d3d3d;
+  --muted: #f5f5e9;
+  --muted-foreground: #616161;
+  --accent: rgb(36 36 36 / 0.06);
+  --accent-foreground: #242424;
+  --border: #e6e6e6;
+  --input: rgb(36 36 36 / 0.45);
+  --ring: #242424;
+  --ring-halo: rgb(252 252 250 / 0.9);
+  --signal: #5dc39b;
+  --signal-fill-foreground: #242424;
+  --signal-text: #242424;
+  --text-soft: #616161;
+  --rule-strong: #242424;
   background-color: var(--background);
   color: var(--foreground);
 }
 
+/* Cream frame surface (reference card frame). */
+.surface-stone {
+  --background: #f5f5e9;
+  --card: #fffffa;
+  --muted: #fffffa;
+  --accent: rgb(36 36 36 / 0.06);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Dark panel (pricing-style panel, DarkBand). Cream pill as the primary action. */
 .surface-ink {
-  --background: #10181f;
-  --foreground: #f7f5f0;
-  --card: #18222b;
-  --card-foreground: #f7f5f0;
-  --primary: #f7f5f0;
-  --primary-foreground: #10181f;
-  --primary-hover: #e4e0d6;
-  --secondary: #18222b;
-  --secondary-foreground: #f7f5f0;
-  --muted: #18222b;
-  --muted-foreground: #a7b0b8;
-  --accent: #18222b;
-  --accent-foreground: #f7f5f0;
-  --border: #2c3640;
-  --input: #a7b0b8;
-  --ring: #f2895a;
-  --signal: #f2895a;
-  --signal-text: #f2895a;
-  --text-soft: #a7b0b8;
+  --background: #242424;
+  --foreground: #fffffa;
+  --card: #3d3d3d;
+  --card-foreground: #fffffa;
+  --primary: #f5f5e9;
+  --primary-foreground: #242424;
+  --primary-hover: #ffffff;
+  --secondary: #3d3d3d;
+  --secondary-foreground: #fffffa;
+  --muted: #3d3d3d;
+  --muted-foreground: rgb(255 255 255 / 0.75);
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #fffffa;
+  --border: #3d3d3d;
+  --input: rgb(255 255 255 / 0.75);
+  --ring: #fffffa;
+  --ring-halo: rgb(36 36 36 / 0.9);
+  --signal: #5dc39b;
+  --signal-fill-foreground: #242424;
+  --signal-text: #5dc39b;
+  --text-soft: rgb(255 255 255 / 0.75);
+  --rule-strong: #fffffa;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Green panel (reference team panel, consultant door). Ink text; second tone at 70% ink. */
+.surface-ember {
+  --background: #5dc39b;
+  --foreground: #242424;
+  --card: #f5f5e9;
+  --card-foreground: #242424;
+  --primary: #242424;
+  --primary-foreground: #f5f5e9;
+  --primary-hover: #3d3d3d;
+  --muted-foreground: rgb(36 36 36 / 0.7);
+  --accent: rgb(36 36 36 / 0.08);
+  --border: rgb(36 36 36 / 0.2);
+  --input: #242424;
+  --ring: #242424;
+  --ring-halo: rgb(252 252 250 / 0.9);
+  --signal: #242424;
+  --signal-fill-foreground: #f5f5e9;
+  --signal-text: #242424;
+  --text-soft: rgb(36 36 36 / 0.7);
+  --rule-strong: #242424;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Photo surface: hero frame, statement, final CTA panel. Text #fffffa. */
+.surface-sky {
+  --background: #2d5275;
+  --foreground: #fffffa;
+  --card: #f5f5e9;
+  --card-foreground: #242424;
+  --primary: #5dc39b;
+  --primary-foreground: #242424;
+  --primary-hover: #242424;
+  --secondary: rgb(255 255 255 / 0.35);
+  --secondary-foreground: #fffffa;
+  --muted: rgb(255 255 255 / 0.35);
+  --muted-foreground: rgb(255 255 255 / 0.75);
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #fffffa;
+  --border: rgb(255 255 255 / 0.3);
+  --input: rgb(255 255 255 / 0.75);
+  --ring: #fffffa;
+  --ring-halo: rgb(36 36 36 / 0.9);
+  --signal: #5dc39b;
+  --signal-fill-foreground: #242424;
+  --signal-text: #fffffa;
+  --text-soft: rgb(255 255 255 / 0.75);
+  --rule-strong: #fffffa;
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -254,13 +526,17 @@
   --color-ring: var(--ring);
   --color-signal: var(--signal);
   --color-signal-text: var(--signal-text);
+  --color-signal-fill-foreground: var(--signal-fill-foreground);
   --color-soft: var(--text-soft);
+  --color-rule: var(--rule-strong);
 }
 
 /* ------------------------------------------------------------------ */
 /* 3. Base element styles                                              */
 /* ------------------------------------------------------------------ */
 @layer base {
+  /* Mono labels render at the reference's weight 300 unless a weight utility says otherwise (direction.md 7b). */
+  :where(.font-label) { font-weight: 300; }
   *,
   ::before,
   ::after {
@@ -275,7 +551,12 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--spacing-header-lg) + 1.5rem);
+    scroll-padding-top: calc(var(--spacing-header-offset) + 0.5rem);
+  }
+
+  /* Mobile StickyAsk bar is visible: keep focused fields clear of it (WCAG 2.4.11). */
+  html:has([data-ask-bar][data-visible="true"]) {
+    scroll-padding-bottom: calc(var(--spacing-ask-bar) + 1rem);
   }
 
   body {
@@ -284,29 +565,29 @@
     color: var(--foreground);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-    overflow-x: clip;
+    letter-spacing: var(--text-body--letter-spacing);
+    font-weight: var(--text-body--font-weight);
+    overflow-x: clip; /* clip, not hidden: sticky keeps working; contains the hero's 1.08 scale */
   }
 
   h1, h2 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-weight: 400;
+    font-weight: 585;
     text-wrap: balance;
   }
   h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: var(--text-h1--letter-spacing); }
   h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); letter-spacing: var(--text-h2--letter-spacing); }
-  h3 { font-family: var(--font-sans); font-size: var(--text-h3); line-height: var(--text-h3--line-height); letter-spacing: var(--text-h3--letter-spacing); font-weight: 600; text-wrap: balance; }
-  h4 { font-family: var(--font-sans); font-size: var(--text-h4); line-height: var(--text-h4--line-height); letter-spacing: var(--text-h4--letter-spacing); font-weight: 600; }
+  h3 { font-family: var(--font-sans); font-size: var(--text-h3); line-height: var(--text-h3--line-height); letter-spacing: var(--text-h3--letter-spacing); font-weight: 585; text-wrap: balance; }
+  h4 { font-family: var(--font-sans); font-size: var(--text-h4); line-height: var(--text-h4--line-height); letter-spacing: var(--text-h4--letter-spacing); font-weight: 585; }
   p { text-wrap: pretty; }
 
-  /* Inline links in running text: ink text, ember underline. */
   :where(p, li, dd) > a:not([class]) {
     color: inherit;
     text-decoration-line: underline;
     text-decoration-color: var(--signal);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    transition: text-decoration-thickness var(--dur-instant) var(--ease-out);
+    transition: text-decoration-thickness var(--dur-instant) var(--ease-snap);
   }
   :where(p, li, dd) > a:not([class]):hover {
     text-decoration-thickness: 2px;
@@ -316,35 +597,38 @@
     background-color: var(--color-ember-soft);
     color: var(--color-ink);
   }
-  .surface-ink ::selection {
+  .surface-ink ::selection,
+  .surface-sky ::selection {
     background-color: var(--color-ember-glow);
     color: var(--color-ink);
   }
 
-  /* Focus ring: one rule for every interactive element. Never remove it. */
+  /* Focus ring: one rule for every interactive element. Never removed. */
+  /* v2.2 ring (margin-system.md): 3px ink, then a 1px light halo. Outline (not box-shadow) so
+   * overflow clipping and component shadows never hide it; the halo is a shadow under it. */
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--ring-halo);
   }
   :where(input, textarea, select):focus-visible {
-    outline-offset: 2px;
+    outline-offset: 0;
   }
   :focus:not(:focus-visible) {
     outline: none;
   }
 
-  /* Skip link */
   .skip-link {
-    position: absolute;
+    position: fixed;
     left: var(--spacing-gutter);
-    top: 0.75rem;
+    top: var(--spacing-header-top);
     z-index: 100;
     transform: translateY(-200%);
     background: var(--color-ink);
     color: var(--color-paper);
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-md);
-    font-size: var(--text-small);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-ui);
     font-weight: 500;
   }
   .skip-link:focus-visible {
@@ -356,31 +640,729 @@
     border-top: 1px solid var(--border);
   }
 
-  @media (max-width: 63.999rem) {
-    html { scroll-padding-top: calc(var(--spacing-header) + 1rem); }
+  /* v3 OpenType features (measured on reference A): running text uses Manrope's ss01
+   * alternates; headings also switch standard ligatures off; 13px and smaller text uses
+   * the default glyphs. Weights live on the --text-* tokens (headings 585 on the
+   * variable axis, display 500, running text 600). */
+  body {
+    font-feature-settings: "ss01";
+  }
+  :where(h1, h2, h3, h4),
+  :where(.text-display, .text-h1, .text-hero, .text-h2, .text-statement, .text-panel, .text-heading-lg, .text-title, .text-h3, .text-card-title, .text-h4, .text-numeral) {
+    font-feature-settings: "liga" 0, "ss01";
+  }
+  :where(.text-small, .text-label, .text-eyebrow, .text-meta, .text-xs, .eyebrow, .label, .meta) {
+    font-feature-settings: normal;
+  }
+
+  /* Split words (TextReveal, StatementPin) must be inline-block in every state: no layout shift on reveal. */
+  [data-word] {
+    display: inline-block;
   }
 }
 
 /* ------------------------------------------------------------------ */
 /* 4. Utilities                                                        */
 /* ------------------------------------------------------------------ */
+/* v2.2 label voice: Geist Mono 12/16.8, uppercase, 0.04em (margin-system.md). */
+/* v3 label voice: Manrope 13/19.5 weight 600, sentence case (kora-replica.md section 2). */
 @utility eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-eyebrow);
   line-height: var(--text-eyebrow--line-height);
   letter-spacing: var(--text-eyebrow--letter-spacing);
   font-weight: var(--text-eyebrow--font-weight);
-  text-transform: uppercase;
   color: var(--text-soft);
+}
+
+@utility label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+}
+
+@utility meta {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  letter-spacing: var(--text-meta--letter-spacing);
+  font-weight: var(--text-meta--font-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--muted-foreground);
 }
 
 @utility text-display-face {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-weight: 500;
+}
+
+@utility tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Framed panel: inset from the viewport edge by --spacing-frame, rounded --radius-panel. */
+@utility panel-frame {
+  margin-inline: var(--spacing-frame);
+  border-radius: var(--radius-panel);
+  overflow: clip;
+}
+
+/* Page content that starts under the floating header pill. */
+@utility pt-under-header {
+  padding-top: var(--spacing-header-offset);
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. Reduced motion: final state, no movement. Color fades may stay.  */
+/* 4b. Sky artwork "Low sun" (skin-delta.md section 3). Pure CSS, no   */
+/*     network request. Stack: gradients (element) < scrim (::before)  */
+/*     < grain (::after) < [data-hero-dim] < children (z 10).          */
+/* ------------------------------------------------------------------ */
+.art-horizon {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-sky); /* static fallback: white text 8.15:1 */
+  /* < 48rem: tall frame, sun low right, below the text column */
+  background-image:
+    radial-gradient(ellipse 16% 7% at 78% 84%, rgb(255 241 228 / 0.95) 0%, rgb(255 217 189 / 0.7) 40%, rgb(255 217 189 / 0) 100%),
+    radial-gradient(ellipse 60% 22% at 78% 85%, rgb(255 148 102 / 0.8) 0%, rgb(242 90 29 / 0.4) 42%, rgb(242 90 29 / 0) 72%),
+    radial-gradient(ellipse 85% 6% at 78% 88%, rgb(255 168 120 / 0.45) 0%, rgb(255 168 120 / 0) 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0) 85.6%, rgb(255 255 255 / 0.16) 85.8%, rgb(255 255 255 / 0) 86%),
+    linear-gradient(180deg, rgb(143 176 201 / 0) 74%, rgb(143 176 201 / 0.75) 86%, rgb(143 176 201 / 0) 96%),
+    radial-gradient(ellipse 70% 30% at 96% 4%, rgb(120 160 196 / 0.35) 0%, rgb(120 160 196 / 0) 70%),
+    linear-gradient(180deg, #16304a 0%, #2d5275 45%, #3d6689 78%, #24425f 90%, #172c43 100%);
+}
+@media (min-width: 48rem) {
+  .art-horizon {
+    /* sun disc / bloom / reflection / horizon hairline / haze band / cool lift / sky */
+    background-image:
+      radial-gradient(ellipse 9% 12% at 74% 63%, rgb(255 241 228 / 0.95) 0%, rgb(255 217 189 / 0.7) 40%, rgb(255 217 189 / 0) 100%),
+      radial-gradient(ellipse 30% 26% at 74% 64%, rgb(255 148 102 / 0.85) 0%, rgb(242 90 29 / 0.45) 40%, rgb(242 90 29 / 0) 72%),
+      radial-gradient(ellipse 46% 10% at 74% 67%, rgb(255 168 120 / 0.45) 0%, rgb(255 168 120 / 0) 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0) 63.8%, rgb(255 255 255 / 0.16) 64%, rgb(255 255 255 / 0) 64.2%),
+      linear-gradient(180deg, rgb(143 176 201 / 0) 52%, rgb(143 176 201 / 0.75) 64%, rgb(143 176 201 / 0) 76%),
+      radial-gradient(ellipse 50% 45% at 92% 6%, rgb(120 160 196 / 0.35) 0%, rgb(120 160 196 / 0) 70%),
+      linear-gradient(180deg, #16304a 0%, #2d5275 40%, #3d6689 60%, #24425f 72%, #172c43 100%);
+  }
+}
+/* Text-zone scrim. < 48rem uniform; 48rem+ strong left, clear right, plus a foot for the trust row. */
+.art-horizon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(var(--scrim) / var(--scrim-text));
+}
+@media (min-width: 48rem) {
+  .art-horizon::before {
+    background:
+      linear-gradient(0deg, rgb(var(--scrim) / 0.4) 0%, rgb(var(--scrim) / 0) 28%),
+      linear-gradient(90deg, rgb(var(--scrim) / 0.46) 0%, rgb(var(--scrim) / var(--scrim-text)) 38%, rgb(var(--scrim) / 0.12) 66%, rgb(var(--scrim) / 0) 82%);
+  }
+}
+/* Fine grain: one 160px tile, rasterised once. */
+.art-horizon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+/* Children of the artwork sit above scrim and grain. In @layer components so a child's
+ * own `absolute` / `z-*` utility still wins. */
+@layer components {
+  .art-horizon > :not([data-hero-dim]) {
+    position: relative;
+    z-index: 10;
+  }
+}
+/* Dim layer (an empty div, first child of the artwork). Hero: scroll-linked 0 -> 1. data-dim="static": always on. */
+[data-hero-dim] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: rgb(var(--scrim) / var(--scrim-dim));
+  opacity: 0;
+}
+[data-dim="static"] > [data-hero-dim] {
+  opacity: 1;
+}
+
+/* Trust chips on the artwork (hero bottom-left). Dark fill keeps white text >= 4.5:1 over every layer, sun included. */
+.chip-on-art {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding-inline: 0.875rem;
+  border-radius: var(--radius-full);
+  background: rgb(var(--scrim) / 0.32);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  color: #ffffff;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4c. Home hero (hero-ruling.md). Load sequence is CSS, so it does not */
+/*     wait for hydration. Reduced motion: section 8 collapses every    */
+/*     animation to its final state.                                    */
+/* ------------------------------------------------------------------ */
+@keyframes hs-hero-line {
+  from { opacity: 0; filter: blur(10px); transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+}
+@keyframes hs-hero-rise {
+  from { opacity: 0; transform: translate3d(0, var(--rise, 16px), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hs-ribbon {
+  from { stroke-dasharray: 0 1; }
+  to { stroke-dasharray: 1 1; }
+}
+@keyframes hs-showcase {
+  from { transform: scale(var(--showcase-from)); }
+  to { transform: scale(1); }
+}
+/* h1: each LINE is one unit (opacity + blur 10px + y 28px); blur allowed here by sponsor ruling. */
+[data-hero-line] {
+  display: block;
+  animation: hs-hero-line 1s var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+[data-hero-rise] {
+  animation: hs-hero-rise 1s var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+/* Figures, card markers: opacity only. */
+[data-hero-mark] {
+  animation: hs-fade-in 500ms var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+/* Ribbon: one centre-line path inside an SVG mask, 240 wide, round caps, pathLength 1. */
+[data-ribbon-draw] {
+  stroke-dasharray: 1 1;
+  animation: hs-ribbon 2600ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+}
+[data-showcase] {
+  --showcase-from: 0.935;
+  transform-origin: 50% 50%;
+}
+@media (min-width: 48rem) {
+  [data-showcase] { --showcase-from: 0.919; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-showcase] {
+      animation: hs-showcase linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 390px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4d. Home hero v3 (kora-replica.md 1a-1c, research section 2).        */
+/*     Load sequence is CSS (first paint, no hydration wait). The h1 is  */
+/*     visible in the first frame: its words move and sharpen, never     */
+/*     fade (spec section 5, difference 1). Scroll scenes are CSS        */
+/*     scroll-driven; unsupported browsers and reduced motion get the    */
+/*     static, fully visible layout.                                     */
+/* ------------------------------------------------------------------ */
+@keyframes kh-photo-in {
+  from { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+@keyframes kh-word-in {
+  from { transform: translate3d(0, 2px, 0) scale(0.9); filter: blur(5px); }
+  to { transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes kh-char-in {
+  from { opacity: 0; transform: translate3d(0, 2px, 0) scale(0.95); filter: blur(5px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes kh-pop-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.9); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kh-lift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -100svh, 0); }
+}
+@keyframes kh-open {
+  from { transform: scale(1); }
+  to { transform: scale(var(--kh-open-scale)); }
+}
+@keyframes kh-statement-word {
+  0% { opacity: 0; transform: scale(0.9); filter: blur(5px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+[data-kh-photo] {
+  transform-origin: 50% 50%;
+  animation: kh-photo-in 750ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+[data-kh-word] {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  animation: kh-word-in 680ms var(--ease-spring) both;
+  animation-delay: calc(var(--w, 0) * 20ms);
+}
+[data-kh-char] {
+  display: inline-block;
+  animation: kh-char-in 880ms var(--ease-out) both;
+  animation-delay: calc(220ms + var(--c, 0) * 1ms);
+}
+[data-kh-pop] {
+  animation: kh-pop-in 480ms var(--ease-spring) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+[data-kh-blur] {
+  opacity: 0;
+}
+[data-kh-track] {
+  --kh-open-scale: 1.1;
+}
+[data-kh-statement-word] {
+  display: inline-block;
+}
+@media (min-width: 48rem) {
+  [data-kh-track] { --kh-open-scale: 1.4; }
+}
+
+/* Pinning: the photo stage is sticky for the whole track (also under reduced motion: it is
+ * a static background and hides nothing). The statement gets a dwell and the next section
+ * slides over the pinned photo only when motion is allowed. */
+[data-kh-stage] {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-kh-statement] { height: 200svh; }
+  [data-kh-curtain-space] { height: 100svh; }
+  [data-kh-track] + * {
+    position: relative;
+    z-index: 20;
+    margin-top: -100svh;
+    background-color: var(--color-page);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-kh-content] {
+      animation: kh-lift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 57.2svh;
+    }
+    [data-kh-blur] {
+      animation: hs-fade-in linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 57.2svh;
+    }
+    [data-kh-scale] {
+      transform-origin: 50% 50%;
+      animation: kh-open linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 50svh 100svh;
+    }
+    [data-kh-statement-word] {
+      animation: kh-statement-word cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(53.3svh + var(--i) * 7.2svh) calc(89svh + var(--i) * 7.2svh);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 47.999rem) {
+    [data-kh-scale] { animation-range: 70svh 124svh; }
+    [data-kh-statement-word] {
+      animation-range: calc(124svh + var(--i) * 7svh) calc(162svh + var(--i) * 7svh);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4e. Footer hand-off (research 3.7): a 600px green circle behind the  */
+/*     footer scales 1 to 10 as the footer enters; the cream card grows */
+/*     .85 to 1 and the giant wordmark .1 to 1. Without scroll          */
+/*     timelines or under reduced motion: the flood is already complete. */
+/* ------------------------------------------------------------------ */
+@keyframes kf-flood {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(10); }
+}
+@keyframes kf-card {
+  from { transform: scale(0.85); }
+  to { transform: scale(1); }
+}
+@keyframes kf-wordmark {
+  from { transform: scale(0.1); }
+  to { transform: scale(1); }
+}
+[data-footer] {
+  background-color: var(--color-green);
+}
+/* The flood layer (HS-050): spans the footer's width, ends at its bottom edge and reaches
+   --flood-reach above its top, clipping the circle so the page never scrolls past the
+   footer. The reach covers the scaled circle: 600px x 10 / 2 - 300px offset = 2700px. */
+[data-footer-flood] {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-footer] {
+      background-color: transparent;
+      view-timeline: --footer block;
+    }
+    [data-footer-flood] {
+      --flood-reach: 2800px;
+      display: block;
+      position: absolute;
+      inset: calc(-1 * var(--flood-reach)) 0 0;
+      overflow: clip;
+      pointer-events: none;
+    }
+    [data-footer-circle] {
+      top: var(--flood-reach);
+      transform-origin: 50% 50%;
+      animation: kf-flood linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
+    }
+    [data-footer-card] {
+      transform-origin: 50% 0%;
+      animation: kf-card linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
+    }
+    [data-footer-wordmark] {
+      transform-origin: 0% 100%;
+      animation: kf-wordmark linear both;
+      animation-timeline: --footer;
+      animation-range: entry 20% entry 100%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4f. About hero and story (HS-052; reference A's About page, measured */
+/*     live at 1440x900). Transform and opacity only. Without scroll     */
+/*     timelines or under reduced motion everything is static and fully */
+/*     visible; nothing here needs JavaScript.                          */
+/*     Hero load: the reference fades its whole content block in from    */
+/*     scale .9 and y +50px; here the h1 never fades (kora-replica.md 5, */
+/*     difference 1): the block only moves, the lead and trust row fade. */
+/*     Hero scroll (unpinned, linear): photo down 0.2px and content up   */
+/*     0.1px per pixel scrolled; the photo's top edge stays above the    */
+/*     viewport, so no gap shows. Ticker: two copies, left to right,     */
+/*     50px per second, soft 25% edges.                                  */
+/* ------------------------------------------------------------------ */
+@keyframes ka-intro {
+  from { transform: translate3d(0, 3.125rem, 0) scale(0.9); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ka-photo-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 12.5rem, 0); }
+}
+@keyframes ka-content-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -6.25rem, 0); }
+}
+@keyframes ka-ticker {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+[data-about-ticker-mask] {
+  mask-image: linear-gradient(270deg, transparent 0%, var(--color-black) 25%, var(--color-black) 75%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-about-intro] {
+    transform-origin: 50% 50%;
+    animation: ka-intro 700ms var(--ease-spring) 100ms both;
+  }
+  [data-about-fade] {
+    animation: hs-fade-in 600ms var(--ease-out) 200ms both;
+  }
+  [data-about-ticker] {
+    animation: ka-ticker calc(var(--n, 6) * 3.6s) linear infinite;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-about-photo] {
+      animation: ka-photo-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 1000px;
+    }
+    [data-about-drift] {
+      animation: ka-content-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 1000px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Reveal system (motion.md §2). No JS = visible. Reduced = visible. */
+/*    RevealObserver sets html[data-reveal-ready] after marking what is  */
+/*    already on screen; only content below the fold is ever hidden.     */
+/* ------------------------------------------------------------------ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Block reveal */
+  html[data-reveal-ready] [data-reveal="up"]:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y), 0);
+  }
+  [data-reveal="up"][data-revealed] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+
+  /* Card and row entrance, staggered */
+  html[data-reveal-ready] [data-reveal="group"]:not([data-revealed]) [data-reveal-item] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y-card), 0) scale(var(--reveal-scale-card));
+  }
+  [data-reveal="group"][data-revealed] [data-reveal-item] {
+    transition:
+      opacity calc(var(--dur-card) * 0.6) var(--ease-out),
+      transform var(--dur-card) var(--ease-spring);
+    transition-delay: calc(min(var(--i, 0), 5) * var(--stagger-item) + var(--d, 0) * 1ms);
+  }
+
+  /* Word reveal (section h2 only) */
+  html[data-reveal-ready] [data-reveal="words"]:not([data-revealed]) [data-word] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y-word), 0);
+  }
+  [data-reveal="words"][data-revealed] [data-word] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(min(var(--w, 0), 12) * var(--stagger-word));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Load-time draws (CSS animations, once).                          */
+/* ------------------------------------------------------------------ */
+/* Self-drawing line (Schematic variant "path"). SVG path needs pathLength="1". */
+[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+[data-draw-marker] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Highlight wipe: background-size, one phrase, once. */
+[data-mark] {
+  background-image: linear-gradient(var(--color-ember-mark), var(--color-ember-mark));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-draw] {
+    animation: hs-draw var(--dur-draw) var(--ease-out) 200ms both;
+  }
+  [data-draw-marker] {
+    animation: hs-pop 400ms var(--ease-spring) 1200ms both;
+  }
+  [data-mark="load"] {
+    animation: hs-mark calc(var(--dur-draw) / 2) var(--ease-out) 300ms both;
+  }
+  [data-reveal][data-revealed] [data-mark="reveal"],
+  [data-mark="reveal"][data-revealed] {
+    animation: hs-mark calc(var(--dur-draw) / 2) var(--ease-out) 250ms both;
+  }
+}
+
+@keyframes hs-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hs-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes hs-mark {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Scroll-linked scenes (motion.md §3). CSS scroll-driven only.     */
+/*    Unsupported browsers and reduced motion get the static layout.   */
+/* ------------------------------------------------------------------ */
+@keyframes hs-hero-open {
+  from { transform: scale(1); }
+  to { transform: scale(var(--hero-open-scale)); }
+}
+@keyframes hs-hero-lift {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, var(--hero-lift), 0); }
+}
+@keyframes hs-word-on {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+@keyframes hs-panel-rise {
+  from { transform: scale(var(--panel-rise-scale)); }
+  to { transform: scale(1); }
+}
+@keyframes hs-media-grow {
+  from { transform: scale(var(--media-grow-scale)); }
+  to { transform: scale(1); }
+}
+@keyframes hs-dim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hs-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Header pill: shadow layer fades in over the first 48px of scroll. Fallback: hairline border only. */
+[data-header-pill]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  [data-header-pill]::after {
+    animation: hs-fade-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 48px;
+  }
+}
+
+/* Curtain: the section that slides over the pinned hero. Always opaque. */
+[data-curtain] {
+  position: relative;
+  z-index: 1;
+  background-color: var(--color-paper);
+  border-radius: 0; /* v2.1: the curtain is plain white; framed panels inside it carry the radius */
+}
+[data-hero-stage] {
+  position: relative;
+  z-index: 0;
+}
+[data-hero-dwell] {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 43.75rem) {
+  /* Pinning (pure CSS sticky): the curtain covers the hero in every browser that supports sticky. */
+  [data-hero-stage] {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 43.75rem) {
+    [data-hero-dwell] {
+      height: var(--hero-dwell);
+    }
+    [data-hero-frame] {
+      will-change: transform;
+      transform-origin: 50% 50%;
+      animation: hs-hero-open linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--hero-dwell);
+    }
+    [data-hero-content] {
+      animation: hs-hero-lift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px calc(var(--hero-dwell) * 0.85);
+    }
+    [data-hero-frame] > [data-hero-dim] {
+      animation: hs-dim-in linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--hero-dwell);
+    }
+  }
+}
+
+/* StatementPin: stage pins inside a tall track; each word lights in turn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-statement-track] {
+      height: var(--track-statement-sm);
+      view-timeline: --statement block;
+    }
+    [data-statement-stage] {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    [data-statement-word] {
+      animation: hs-word-on linear both;
+      animation-timeline: --statement;
+      animation-range:
+        contain calc(var(--i) / var(--n) * 60%)
+        contain calc(var(--i) / var(--n) * 60% + 15%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    [data-statement-track] {
+      height: var(--track-statement);
+    }
+  }
+}
+
+/* Panel rise: DarkBand and CtaBand scale 0.96 -> 1 as they enter. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-rise] {
+      animation: hs-panel-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    [data-media-grow] {
+      animation: hs-media-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+/* StackingCards: pure CSS sticky, desktop and tall viewports only. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 43.75rem) {
+  [data-stack-card] {
+    position: sticky;
+    top: calc(var(--spacing-header-offset) + var(--i, 0) * var(--stack-peek));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Reduced motion: final state, no movement. Color fades may stay.  */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *,

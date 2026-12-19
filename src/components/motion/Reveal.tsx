@@ -1,8 +1,4 @@
-"use client";
-
-import { Children, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import { ease, reveal, staggerDelay } from "@/lib/motion";
+import { Children, type CSSProperties, type ReactNode } from "react";
 
 type RevealTag = "div" | "ul" | "ol";
 
@@ -13,7 +9,7 @@ type RevealProps = {
   /** Seconds. */
   delay?: number;
   /**
-   * Reveal each child in turn (60ms apart, capped at 6). Pass plain content
+   * Reveal each child in turn (80ms apart, capped at item 6). Pass plain content
    * as children: Reveal provides the <li> (for ul/ol) or <div> per child.
    */
   stagger?: boolean;
@@ -22,64 +18,36 @@ type RevealProps = {
   itemClassName?: string;
 };
 
-const hidden = { opacity: 0, y: reveal.y };
-const shown = { opacity: 1, y: 0 };
-
-function itemVariants(delay: number): Variants {
-  return {
-    hidden,
-    shown: { ...shown, transition: { duration: reveal.duration, ease: ease.out, delay } },
-  };
-}
+type MotionVars = CSSProperties & Record<`--${string}`, string | number>;
 
 /**
- * Scroll reveal for below-the-fold content only (never the hero: LCP rule).
- * Opacity and transform only. With reduced motion it renders the final state
- * with no initial offset.
+ * Enter reveal (motion.md section 2). A server component: the HTML is the final,
+ * visible state. RevealObserver (in the root layout) marks what is already on
+ * screen, then CSS hides only the rest until it scrolls in. With JS off, under
+ * reduced motion, or without `@media (scripting)`, nothing is ever hidden.
+ * Never use it in a hero, page header, form, job surface or sticky aside, and
+ * never nest a stagger group inside another.
  */
 export function Reveal({ children, as = "div", delay = 0, stagger = false, className, itemClassName }: RevealProps) {
-  const reduceMotion = useReducedMotion();
-  const viewport = { once: true, amount: reveal.viewportAmount };
+  const Tag = as;
+  const style: MotionVars | undefined = delay ? { "--d": Math.round(delay * 1000) } : undefined;
 
-  if (reduceMotion) {
-    const Tag = as;
-    const ItemTag = as === "div" ? "div" : "li";
-    if (!stagger) return <Tag className={className}>{children}</Tag>;
+  if (!stagger) {
     return (
-      <Tag className={className}>
-        {Children.toArray(children).map((child, index) => (
-          <ItemTag key={index} className={itemClassName}>
-            {child}
-          </ItemTag>
-        ))}
+      <Tag data-reveal="up" className={className} style={style}>
+        {children}
       </Tag>
     );
   }
 
-  if (!stagger) {
-    const MotionTag = motion[as];
-    return (
-      <MotionTag
-        className={className}
-        variants={itemVariants(delay)}
-        initial="hidden"
-        whileInView="shown"
-        viewport={viewport}
-      >
-        {children}
-      </MotionTag>
-    );
-  }
-
-  const MotionContainer = motion[as];
-  const MotionItem = as === "div" ? motion.div : motion.li;
+  const ItemTag = as === "div" ? "div" : "li";
   return (
-    <MotionContainer className={className} initial="hidden" whileInView="shown" viewport={viewport}>
+    <Tag data-reveal="group" className={className} style={style}>
       {Children.toArray(children).map((child, index) => (
-        <MotionItem key={index} className={itemClassName} variants={itemVariants(staggerDelay(index, delay))}>
+        <ItemTag key={index} data-reveal-item="" className={itemClassName} style={{ "--i": index } as MotionVars}>
           {child}
-        </MotionItem>
+        </ItemTag>
       ))}
-    </MotionContainer>
+    </Tag>
   );
 }

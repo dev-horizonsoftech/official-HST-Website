@@ -1,0 +1,27 @@
+/* Theme v3 "Night and Paper": tokens added to src/app/globals.css (@theme), 2026-12-14, hs-cdo.
+   Additive only. The v2 set stays until each surface's restyle ticket comes up.
+   Spec: docs/design/v3/direction.md. First consumer: HS-057 (Home hero and header). */
+@theme {
+  --color-night: #060606;
+  --color-night-2: #0b0b0b;
+  --color-night-3: #141414;
+  --color-on-night: #ffffff;
+  --color-on-night-2: rgb(255 255 255 / 0.68);
+  --color-on-night-3: rgb(255 255 255 / 0.30);   /* never resting text */
+  --color-night-line: rgb(255 255 255 / 0.14);
+  --color-night-hairline: rgb(255 255 255 / 0.06);
+  --color-mist: #ededea;
+  --color-mist-2: #e2e2de;
+  --color-on-mist: #0d0d0d;
+  --color-on-mist-2: rgb(13 13 13 / 0.64);
+  --color-mist-hairline: rgb(13 13 13 / 0.10);
+  --color-night-scrim: rgb(6 6 6 / 0.35);
+  --color-night-scrim-strong: rgb(6 6 6 / 0.70);
+  --color-night-dot: rgb(255 255 255 / 0.10);
+  --color-day: #ffffff;
+  --color-on-day: #060606;
+  --color-on-day-2: rgb(6 6 6 / 0.64);
+  --color-day-line: rgb(6 6 6 / 0.12);
+  --color-day-hairline: rgb(6 6 6 / 0.06);
+  --font-label: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}

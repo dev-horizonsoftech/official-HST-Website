@@ -1,13 +1,12 @@
 import { fromFact } from "@/lib/content";
 import { company } from "./company";
-import type { Gated, Job, Link, PageMeta, RichText, TitledItem } from "./types";
+import type { Gated, Link, PageMeta, RichText, TitledItem } from "./types";
 
 /**
- * Open roles. Empty at launch: no current listing exists in any source
- * (docs/copy/careers.md, "Source finding"). Add roles newest first; each needs
- * every Job field. No per-role pages at launch.
+ * Open roles now live in src/content/jobs.ts (design v2, prd-jobs.md); this
+ * re-export keeps /careers compiling until the route is retired (HS-033).
  */
-export const jobs: readonly Job[] = [];
+export { jobs } from "./jobs";
 
 /** Copy: docs/copy/careers.md. */
 export const careers = {

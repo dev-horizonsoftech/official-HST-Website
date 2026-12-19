@@ -13,7 +13,7 @@ export function BoxedCard({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-card p-6 text-card-foreground lg:p-8",
+        "rounded-lg border border-transparent bg-card p-6 text-card-foreground lg:p-8",
         interactive && "transition-colors duration-(--dur-instant) ease-out hover:border-foreground",
         className,
       )}

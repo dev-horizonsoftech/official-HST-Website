@@ -66,6 +66,16 @@ export const company = {
     confirm: "owner of the inbox and reply time",
   } satisfies Fact<string>,
 
+  /**
+   * Email domains Horizon recruiters write from (C7), joined as they should
+   * read in a sentence ("horizonsoftech.net"). Read by the fraud alert and job
+   * seeker FAQ through compliance.ts.
+   */
+  recruitingDomains: {
+    value: null,
+    confirm: "C7 recruiting email domains (e.g. horizonsoftech.net), joined as they should read in a sentence",
+  } as Fact<string | null>,
+
   /** Social accounts: none confirmed, none shown. */
   social: [] as readonly { label: string; href: string }[],
 } as const;

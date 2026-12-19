@@ -1,4 +1,5 @@
-import { formCopy } from "@/content/forms";
+import { candidateForm, formCopy } from "@/content/forms";
+import { requestTalentForm } from "@/content/hireTalent";
 import type { Fact, Link, RichText } from "@/content/types";
 import { confirmed, resolveText } from "@/lib/content";
 
@@ -90,4 +91,71 @@ export function fieldCopy<Field extends string>(
     result[name] = { label, optional, help, placeholder };
   }
   return result;
+}
+
+export type ChoiceOption = { value: string; label: string };
+
+/** Everything RequestTalentForm needs, resolved to plain strings. */
+export type RequestTalentFormCopy = {
+  fields: Record<keyof typeof requestTalentForm.fields, FieldCopy>;
+  options: { engagement: ChoiceOption[]; workArrangement: ChoiceOption[]; start: ChoiceOption[]; placeholder: string };
+  outcome: FormOutcomeCopy;
+  chrome: FormChromeCopy;
+};
+
+const toOptions = (record: Readonly<Record<string, string>>): ChoiceOption[] =>
+  Object.entries(record).map(([value, label]) => ({ value, label }));
+
+/** Request-talent form copy from src/content/hireTalent.ts, unconfirmed facts dropped. */
+export function requestTalentFormCopy(): RequestTalentFormCopy {
+  const { options } = requestTalentForm;
+  return {
+    fields: fieldCopy(requestTalentForm.fields),
+    options: {
+      engagement: toOptions(options.engagement),
+      workArrangement: toOptions(options.workArrangement),
+      start: toOptions(options.start),
+      placeholder: options.placeholder,
+    },
+    outcome: formOutcome({ ...requestTalentForm, success: requestTalentForm.success }),
+    chrome: formChrome(),
+  };
+}
+
+/** Everything CandidateForm needs, resolved to plain strings. */
+export type CandidateFormCopy = {
+  fields: Record<keyof typeof candidateForm.fields, FieldCopy>;
+  options: {
+    engagement: ChoiceOption[];
+    work: ChoiceOption[];
+    otherSkillArea: string;
+    placeholder: string;
+    workAuthorization: ChoiceOption[];
+  };
+  applyingFor: string;
+  outcome: FormOutcomeCopy;
+  chrome: FormChromeCopy;
+};
+
+/** Candidate form copy: "resume" (submit resume) or "job" (apply to a role). */
+export function candidateFormCopy(mode: "resume" | "job"): CandidateFormCopy {
+  const { options } = candidateForm;
+  const outcomeSource = mode === "job" ? candidateForm.apply : candidateForm.resume;
+  return {
+    fields: fieldCopy(candidateForm.fields),
+    options: {
+      engagement: toOptions(options.engagement),
+      work: toOptions(options.work),
+      otherSkillArea: options.otherSkillArea,
+      placeholder: options.placeholder,
+      workAuthorization: [...options.workAuthorization],
+    },
+    applyingFor: candidateForm.applyingFor,
+    outcome: formOutcome({
+      ...candidateForm,
+      submitLabel: outcomeSource.submitLabel,
+      success: outcomeSource.success,
+    }),
+    chrome: formChrome(),
+  };
 }

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import NextLink from "next/link";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import type { Link } from "@/content/types";
 import type { FormState } from "@/lib/forms/state";
-import { Reveal } from "@/components/motion/Reveal";
 import { ArrowLink } from "@/components/ui/arrow-link";
-import { Button } from "@/components/ui/button";
+import { PixelChevron } from "@/components/home/night";
 import type { FormChromeCopy } from "@/lib/forms/copy";
+import { formSurface } from "./FormField";
+import { cn } from "@/lib/utils";
 
 /**
  * Focus and timing for a form driven by useActionState:
@@ -82,12 +83,12 @@ export function ErrorSummary({ errors, fields, copy, ref }: ErrorSummaryProps) {
       tabIndex={-1}
       role="group"
       aria-labelledby="form-error-summary-title"
-      className="rounded-lg border border-error bg-error-soft p-6 text-small text-foreground"
+      className="border-l-2 border-error py-1 pl-5 text-(--field-ink)"
     >
-      <h3 id="form-error-summary-title" className="text-small font-semibold">
+      <h3 id="form-error-summary-title" className="font-label text-[0.8125rem]/[1.3] tracking-[0.26px] uppercase">
         {title}
       </h3>
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-3 flex flex-col gap-2 text-[0.9375rem]/[1.6] font-light">
         {invalid.map((field) => (
           <li key={field.name}>
             <a
@@ -113,18 +114,16 @@ type SuccessPanelProps = {
 /** Replaces the form after a delivered submission; focus lands on the heading. */
 export function SuccessPanel({ title, body, link, ref }: SuccessPanelProps) {
   return (
-    <Reveal>
-      <div className="min-h-112 rounded-lg border border-success bg-success-soft p-6 lg:p-8">
-        <CircleCheck aria-hidden="true" focusable="false" size={20} strokeWidth={1.5} className="text-success" />
-        <h3 ref={ref} tabIndex={-1} className="mt-4 text-h3">
+    <div className="min-h-112 border-t border-(--field-line) pt-8 text-(--field-ink)">
+        <CircleCheck aria-hidden="true" focusable="false" size={20} strokeWidth={1.5} />
+        <h3 ref={ref} tabIndex={-1} className="mt-4 text-[2rem]/[2.375rem] font-normal tracking-[-0.03em]">
           {title}
         </h3>
-        {body ? <p className="mt-3 max-w-prose text-soft">{body}</p> : null}
+        {body ? <p className="mt-3 max-w-prose text-base/[1.7] font-light text-(--field-soft)">{body}</p> : null}
         <div className="mt-6">
           <ArrowLink href={link.href}>{link.label}</ArrowLink>
         </div>
-      </div>
-    </Reveal>
+    </div>
   );
 }
 
@@ -137,42 +136,62 @@ type SubmitButtonProps = {
 };
 
 /**
- * Primary submit. While pending it shows a spinner and "Sending", stays
- * focusable (aria-disabled, not disabled) and the form ignores repeat submits.
+ * The submit as the Home door (direction.md section 4; pages.md 1.5): a square filled button,
+ * 40 high, with a 40 x 36 icon block inset 2px holding the marching pixel chevron (the Home door's). Hover and keyboard
+ * focus drop the fill to an outline and fill the block, as the night door does. Colours follow
+ * the form's surface. While pending it reads "Sending", stays focusable (aria-disabled, not
+ * disabled) and the form ignores repeat submits; the form's live region announces the state.
  */
 export function SubmitButton({ pending, label, retry, copy }: SubmitButtonProps) {
+  // Hover and focus hold the marching chevron at frame 1, as the Home door does.
+  const [active, setActive] = useState(false);
   return (
-    <Button type="submit" aria-disabled={pending || undefined} arrow={!pending} className="w-full md:w-auto">
-      {pending ? (
-        <>
-          <LoaderCircle
-            aria-hidden="true"
-            focusable="false"
-            size={16}
-            strokeWidth={1.5}
-            className="motion-safe:animate-spin"
-          />
-          {copy.submitting}
-        </>
-      ) : retry ? (
-        copy.retry
-      ) : (
-        label
+    <button
+      type="submit"
+      onPointerEnter={() => setActive(true)}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+      aria-disabled={pending || undefined}
+      className={cn(
+        "group/submit relative isolate inline-flex h-10 w-full min-w-[170px] shrink-0 cursor-pointer items-center overflow-hidden pr-4 pl-[54px] text-[0.875rem] tracking-[0.02em] md:w-auto",
+        "bg-(--field-ink) text-(--field-surface) ring-1 ring-(--field-ink) ring-inset",
+        "[transition:background-color_350ms,color_350ms,scale_120ms] hover:bg-transparent hover:text-(--field-ink) focus-visible:bg-transparent focus-visible:text-(--field-ink) focus-visible:outline-offset-3 active:scale-98",
+        "aria-disabled:cursor-progress motion-reduce:transition-none",
       )}
-    </Button>
+    >
+      <span
+        aria-hidden="true"
+        className="absolute top-0.5 left-0.5 grid h-9 w-10 place-items-center bg-(--field-surface) text-(--field-ink) [transition:background-color_350ms,color_350ms] group-hover/submit:bg-(--field-ink) group-hover/submit:text-(--field-surface) group-focus-visible/submit:bg-(--field-ink) group-focus-visible/submit:text-(--field-surface) motion-reduce:transition-none"
+      >
+        <PixelChevron hold={active || pending} seed={label} />
+      </span>
+      <span className="relative">{pending ? copy.submitting : retry ? copy.retry : label}</span>
+    </button>
   );
+}
+
+/** The form's frame: in v3 the form sits on its section's surface, with no card of its own. */
+export function FormCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn(formSurface, "text-(--field-ink)", className)}>{children}</div>;
+}
+
+/** Reassurance under the submit (at most 120 characters, a confirmed promise only). */
+export function Reassurance({ text }: { text?: string }) {
+  if (!text) return null;
+  return <p className="text-[0.875rem]/[1.6] font-light text-(--field-soft)">{text}</p>;
 }
 
 /** Note and consent line under the submit button. */
 export function FormFootnote({ note, consent }: { note?: string; consent: { text: string; link: Link } }) {
   return (
-    <div className="flex flex-col gap-2 text-small text-soft">
+    <div className="flex flex-col gap-2 text-[0.875rem]/[1.6] font-light text-(--field-soft)">
       {note ? <p>{note}</p> : null}
       <p>
         {consent.text}{" "}
         <NextLink
           href={consent.link.href}
-          className="text-foreground underline decoration-signal decoration-1 underline-offset-[0.22em] hover:decoration-2"
+          className="text-(--field-ink) underline decoration-1 underline-offset-[0.22em] hover:decoration-2"
         >
           {consent.link.label}
         </NextLink>

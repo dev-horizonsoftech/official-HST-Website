@@ -10,20 +10,18 @@ type ArrowLinkProps = {
 };
 
 /**
- * Navigational link with a trailing arrow (design-system section 8, Link).
+ * Navigational link with a trailing arrow (components.md A2). Underline in
+ * `signal` on hover and focus; the arrow nudges only when motion is allowed.
  * Internal routes, in-page anchors, mailto: and tel: only (standalone rule).
  */
 export function ArrowLink({ href, children, className }: ArrowLinkProps) {
-  const classes = cn(
-    "group/arrow inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-foreground",
-    className,
-  );
+  const classes = cn("group/arrow inline-flex min-h-11 items-center gap-2 text-ui text-foreground", className);
   const content = (
     <>
-      <span className="decoration-signal decoration-1 underline-offset-[0.22em] group-hover/arrow:underline">
+      <span className="decoration-signal decoration-1 underline-offset-[0.22em] group-hover/arrow:underline group-focus-visible/arrow:underline">
         {children}
       </span>
-      <Arrow className="group-hover/arrow:translate-x-[3px]" />
+      <Arrow className="motion-safe:group-hover/arrow:translate-x-[3px] motion-safe:group-focus-visible/arrow:translate-x-[3px]" />
     </>
   );
 

@@ -1,78 +1,74 @@
 import { about } from "@/content/about";
-import { isShown, shown } from "@/lib/content";
+import { clientWall } from "@/content/clients";
+import { engagementModels } from "@/content/engagementModels";
+import { hireTalentClose } from "@/content/hireTalent";
+import { clientWallEntries, industryEntries } from "@/lib/clients";
+import { isShown, resolveText, shown } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
-import { Section } from "@/components/layout/Section";
-import {
-  CtaBand,
-  FeatureList,
-  HorizonRule,
-  PageHeader,
-  SectionHeading,
-  SplitStatement,
-  sectionContentSpacing,
-} from "@/components/sections";
+import { organizationJsonLd } from "@/lib/seo";
+import { AboutFacts } from "@/components/about/AboutFacts";
+import { Cells, ClientWall, CloseBand, NightBlocks, PageHero, RowList, type RowItem } from "@/components/home/night";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata = buildMetadata(about.meta);
 
-/** About marker on the horizon (design pages.md section 7). */
-const ABOUT_MARKER = 30;
-
-/*
- * pages.md section 7 also lists a Timeline and a company FactList. Neither
- * renders at launch: no milestones are confirmed (the Timeline needs three)
- * and every company fact it would show (founding year, address, legal
- * entity) still carries a confirm note in company.ts.
+/**
+ * /about, v3 (HS-090; docs/design/v3/pages.md section 2): night hero, the staffing story as the
+ * statement over the two audiences, what we do (the engagement models), the confirmed company
+ * facts and the close band. Every unconfirmed item goes through the strict gate (the night
+ * blocks cannot tag). Values and leadership bios stay out until the sponsor supplies them.
  */
 export default function AboutPage() {
-  const { story, whatWeDo, principles, trust, offices, close } = about;
-  const showPrinciples = isShown(principles);
-  const showOffices = shown(offices.items).length > 0;
+  const { intro, audiences, whatWeDo } = about;
+  const rows: RowItem[] = shown(engagementModels).map((model) => ({
+    title: model.name,
+    kind: whatWeDo.kind,
+    description: model.oneLine,
+    href: `${whatWeDo.href}#${model.slug}`,
+  }));
+  if (isShown(whatWeDo.project)) {
+    const { title, kind, description, href } = whatWeDo.project;
+    rows.push({ title, kind, description, href });
+  }
 
   return (
-    <>
-      <PageHeader eyebrow={about.eyebrow} title={about.h1} lead={about.lead} marker={ABOUT_MARKER} />
-
-      <Section id={story.id} labelledBy={`${story.id}-title`}>
-        <SplitStatement id={`${story.id}-title`} statement={story.heading} body={story.body} />
-      </Section>
-
-      <Section surface="stone" id={whatWeDo.id} labelledBy={`${whatWeDo.id}-title`}>
-        <SplitStatement
-          id={`${whatWeDo.id}-title`}
-          statement={whatWeDo.heading}
-          body={[whatWeDo.body]}
-          link={whatWeDo.cta}
-        />
-      </Section>
-
-      {/* Hidden until the sponsor accepts the four commitments (about.ts confirm note). */}
-      {showPrinciples ? (
-        <Section id={principles.id} labelledBy={`${principles.id}-title`}>
-          <SectionHeading id={`${principles.id}-title`} title={principles.heading} lead={principles.intro} />
-          <div className={sectionContentSpacing}>
-            <FeatureList items={principles.items} columns={2} numbered />
-          </div>
-        </Section>
-      ) : null}
-
-      {showPrinciples ? <HorizonRule marker={ABOUT_MARKER} /> : null}
-      <Section id={trust.id} labelledBy={`${trust.id}-title`}>
-        <SplitStatement id={`${trust.id}-title`} statement={trust.heading} body={[trust.body]} />
-      </Section>
-
-      {/* Renders once the headquarters (or India office) is confirmed in company.ts. */}
-      {showOffices ? (
-        <Section surface="stone" id={offices.id} labelledBy={`${offices.id}-title`}>
-          <SectionHeading id={`${offices.id}-title`} title={offices.heading} />
-          <div className={sectionContentSpacing}>
-            <FeatureList items={offices.items} columns={2} />
-          </div>
-        </Section>
-      ) : null}
-
-      {/* The people section (about.people) stays hidden until leadership is confirmed. */}
-
-      <CtaBand id={`${close.id}-title`} title={close.heading} cta={close.cta} secondary={close.secondary} />
-    </>
+    <NightBlocks>
+      {/* Organization JSON-LD: confirmed company facts only (strict in every mode). */}
+      <JsonLd data={organizationJsonLd()} />
+      <PageHero id="about-hero-title" label={about.hero.label} title={about.h1} lead={resolveText(about.lead)} />
+      <Cells
+        statement={{ id: intro.id, text: resolveText(intro.statement), line: resolveText(intro.line) }}
+        cells={audiences}
+      />
+      <RowList head={{ id: whatWeDo.id, label: whatWeDo.label, title: whatWeDo.title }} rows={rows} />
+      {/* Sponsor 2026-12-19: clients and industries, each absent in production until confirmed (src/content/clients.ts). */}
+      <ClientWall
+        size="full"
+        head={{ id: clientWall.about.id, label: clientWall.about.label, title: clientWall.about.heading, blurb: clientWall.about.blurb }}
+        entries={clientWallEntries()}
+        listLabel={clientWall.listLabel}
+        unconfirmedLabel={clientWall.unconfirmedLabel}
+        pause={clientWall.pause}
+      />
+      <Cells
+        tone="day"
+        columns={4}
+        head={{ id: clientWall.industries.id, label: clientWall.industries.label, title: clientWall.industries.heading }}
+        cells={industryEntries().map((industry) => ({
+          title: industry.name,
+          label: industry.unconfirmed ? clientWall.unconfirmedLabel : undefined,
+        }))}
+      />
+      <AboutFacts />
+      <CloseBand
+        head={{
+          id: hireTalentClose.id,
+          label: about.closeLabel,
+          title: hireTalentClose.heading,
+          blurb: resolveText(hireTalentClose.body),
+        }}
+        doors={[hireTalentClose.cta]}
+      />
+    </NightBlocks>
   );
 }

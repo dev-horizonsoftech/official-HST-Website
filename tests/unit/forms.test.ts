@@ -8,6 +8,7 @@ import { limits, parseApplication, parseContact } from "@/lib/forms/schemas";
 import { initialFormState } from "@/lib/forms/state";
 
 const validContact = {
+  topic: "hiring",
   name: "  Dana Reyes ",
   email: "dana@example.com",
   company: "Example Co",
@@ -43,11 +44,34 @@ function errorsOf(result: ReturnType<typeof parseContact> | ReturnType<typeof pa
 }
 
 describe("contact schema", () => {
+  it("requires a known topic; supplier stays out until C18 confirms it", () => {
+    expect(errorsOf(parseContact({ ...validContact, topic: "" }))).toMatchObject({ topic: "required" });
+    expect(errorsOf(parseContact({ ...validContact, topic: "supplier" }))).toMatchObject({ topic: "invalid_option" });
+    for (const topic of ["hiring", "job", "consultant", "verification", "project", "other"]) {
+      expect(parseContact({ ...validContact, topic }).ok, topic).toBe(true);
+    }
+  });
+
+  it("requires Company only for hiring, project and verification (server side, so it holds without JS)", () => {
+    for (const topic of ["hiring", "project", "verification"]) {
+      expect(errorsOf(parseContact({ ...validContact, topic, company: "" })), topic).toMatchObject({ company: "required" });
+    }
+    for (const topic of ["job", "consultant", "other"]) {
+      expect(parseContact({ ...validContact, topic, company: "" }).ok, topic).toBe(true);
+    }
+  });
+
+  it("accepts an optional phone and rejects a malformed one", () => {
+    expect(parseContact({ ...validContact, phone: "+1 (248) 555-0100" }).ok).toBe(true);
+    expect(errorsOf(parseContact({ ...validContact, phone: "call me" }))).toMatchObject({ phone: "invalid_phone" });
+  });
+
   it("accepts valid input and trims fields", () => {
     const result = parseContact(validContact);
     expect(result.ok).toBe(true);
     if (result.ok)
       expect(result.data).toEqual({
+        topic: "hiring",
         name: "Dana Reyes",
       email: "dana@example.com",
       company: "Example Co",
@@ -196,7 +220,7 @@ describe("application schema", () => {
 describe("delivery and actions", () => {
   it("delivery reports not_configured until a route is wired", async () => {
     await expect(
-      deliverSubmission("contact", { name: "a", email: "a@b.co", company: "c", message: "m" }),
+      deliverSubmission("contact", { topic: "other", name: "a", email: "a@b.co", company: "c", phone: undefined, message: "m" }),
     ).resolves.toEqual({ ok: false, reason: "not_configured" });
   });
 
@@ -210,7 +234,7 @@ describe("delivery and actions", () => {
     const state = await submitContact(initialFormState(), toFormData({ ...validContact, name: "", email: "nope" }));
     expect(state.status).toBe("invalid");
     expect(state.errors.name).toBe(contact.form.fields.name.error);
-    expect(state.errors.email).toBe(contact.form.fields.email.error);
+    expect(state.errors.email).toBe(contact.form.fields.email.errors.invalid_email);
   });
 
   it("contact action returns field errors for an empty submit sent too fast", async () => {

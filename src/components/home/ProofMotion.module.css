@@ -1,0 +1,43 @@
+/*
+ * Motion for the Home proof sections (kora-motion-and-flow.md 3.4 and 5).
+ * Transform and opacity only. Hidden states apply only once RevealObserver has
+ * set html[data-reveal-ready], with scripting on and motion allowed, so content
+ * is always visible without JavaScript and under reduced motion.
+ */
+
+/* 3.4 Tilted glass card entrance: opacity, scale .8, rotate -5deg, x/y 30px; ~580ms spring. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-reveal-ready]) .tilt:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(30px, 30px, 0) rotate(-5deg) scale(0.8);
+  }
+  .tilt[data-revealed] {
+    transition:
+      opacity 350ms var(--ease-out),
+      transform 580ms var(--ease-spring);
+  }
+}
+
+/* Testimonial accordion: column widths and the quote crossfade (measured ~500ms). */
+.accordion {
+  grid-template-columns: var(--cols);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accordion {
+    transition: grid-template-columns 500ms var(--ease-snap);
+  }
+  .fade {
+    transition: opacity 400ms var(--ease-snap);
+  }
+}
+
+/* Resource card hover: the photo scales 1.1 (the reference also blurs it 8px; blur is not a transform). */
+@media (prefers-reduced-motion: no-preference) {
+  .zoom {
+    transition: transform 410ms var(--ease-snap);
+  }
+  :global(.group):hover .zoom,
+  :global(.group):focus-visible .zoom {
+    transform: scale(1.1);
+  }
+}
