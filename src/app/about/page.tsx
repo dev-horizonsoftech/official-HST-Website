@@ -1,46 +1,38 @@
 import { about } from "@/content/about";
 import { clientWall } from "@/content/clients";
-import { engagementModels } from "@/content/engagementModels";
+import { company } from "@/content/company";
 import { hireTalentClose } from "@/content/hireTalent";
+import { home } from "@/content/home";
 import { clientWallEntries, industryEntries } from "@/lib/clients";
-import { isShown, resolveText, shown } from "@/lib/content";
+import { resolveText, revealFact } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { organizationJsonLd } from "@/lib/seo";
 import { AboutFacts } from "@/components/about/AboutFacts";
-import { Cells, ClientWall, CloseBand, NightBlocks, PageHero, RowList, type RowItem } from "@/components/home/night";
+import { AboutLightHero, AboutMission, AboutWays, AboutWorkWithUs } from "@/components/about/AboutSections";
+import { homeFaqTabs } from "@/components/home/HomeFaq";
+import { Cells, ClientWall, CloseBand, FaqSplit, NightBlocks } from "@/components/home/night";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata = buildMetadata(about.meta);
 
 /**
- * /about, v3 (HS-090; docs/design/v3/pages.md section 2): night hero, the staffing story as the
- * statement over the two audiences, what we do (the engagement models), the confirmed company
- * facts and the close band. Every unconfirmed item goes through the strict gate (the night
- * blocks cannot tag). Values and leadership bios stay out until the sponsor supplies them.
+ * /about in the reference About page's design (sponsor 2026-12-19; spec.md in
+ * .gstack/browse-reports/2026-12-19-armory-about): the light hero with the photo strip, the
+ * intro over four dial cells, the mission grid, "work with us", then our client wall in place
+ * of the reference's testimonials (sample marks, demo only), the industries, the confirmed
+ * facts, the FAQ and the close band. The reference's articles block is skipped (we have none).
  */
 export default function AboutPage() {
-  const { intro, audiences, whatWeDo } = about;
-  const rows: RowItem[] = shown(engagementModels).map((model) => ({
-    title: model.name,
-    kind: whatWeDo.kind,
-    description: model.oneLine,
-    href: `${whatWeDo.href}#${model.slug}`,
-  }));
-  if (isShown(whatWeDo.project)) {
-    const { title, kind, description, href } = whatWeDo.project;
-    rows.push({ title, kind, description, href });
-  }
+  const { faq } = home;
 
   return (
     <NightBlocks>
       {/* Organization JSON-LD: confirmed company facts only (strict in every mode). */}
       <JsonLd data={organizationJsonLd()} />
-      <PageHero id="about-hero-title" label={about.hero.label} title={about.h1} lead={resolveText(about.lead)} />
-      <Cells
-        statement={{ id: intro.id, text: resolveText(intro.statement), line: resolveText(intro.line) }}
-        cells={audiences}
-      />
-      <RowList head={{ id: whatWeDo.id, label: whatWeDo.label, title: whatWeDo.title }} rows={rows} />
+      <AboutLightHero />
+      <AboutWays />
+      <AboutMission />
+      <AboutWorkWithUs />
       {/* Sponsor 2026-12-19: clients and industries, each absent in production until confirmed (src/content/clients.ts). */}
       <ClientWall
         size="full"
@@ -60,6 +52,13 @@ export default function AboutPage() {
         }))}
       />
       <AboutFacts />
+      <FaqSplit
+        head={{ id: "about-faq-title", label: faq.label, title: faq.heading }}
+        tabs={homeFaqTabs()}
+        prompt={`${faq.blurb} ${faq.contact.prompt}`}
+        cta={faq.contact.link}
+        email={revealFact(company.email)}
+      />
       <CloseBand
         head={{
           id: hireTalentClose.id,

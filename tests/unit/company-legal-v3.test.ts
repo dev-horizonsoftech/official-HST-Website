@@ -30,7 +30,7 @@ describe("About v3 content", () => {
     expect(resolveText(about.intro.line)).toBe(
       "Today we place IT professionals. Employers bring us the role. IT professionals bring us their skills.",
     );
-    expect(isShown(about.whatWeDo.project)).toBe(false);
+    expect(resolveText(about.mission.body)).toBe("");
   });
 
   it("renders no facts block while no company fact is confirmed", () => {

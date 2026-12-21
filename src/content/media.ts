@@ -196,3 +196,49 @@ export function menuPicture(name: MenuPictureName, useReference: boolean = useRe
   // The CDN's own scale-down parameter: the building file is 5315 px wide at full size.
   return menuPictures[name].licensed ?? (useReference ? `${REFERENCE_BASE}${referenceMenuPictures[name]}?scale-down-to=1024` : undefined);
 }
+
+/**
+ * About page pictures (sponsor 2026-12-19; .gstack/browse-reports/2026-12-19-armory-about/spec.md):
+ * the reference About page's four hero-strip photographs, its four portraits (used only as
+ * sample imagery in the "work with us" block: no names, no titles, not our staff). Hot-linked while `useReferenceImages`
+ * is true; nothing is downloaded into the repo. NOT licensed assets: they belong to the
+ * template's maker (replacement ticket HS-066). With the flag off and no `licensed` file, the
+ * strip, the portraits and the picture are absent and their cells show the plain surface.
+ */
+export type AboutPictureName =
+  | "strip-1"
+  | "strip-2"
+  | "strip-3"
+  | "strip-4"
+  | "portrait-1"
+  | "portrait-2"
+  | "portrait-3"
+  | "portrait-4";
+
+export const aboutPictures: Record<AboutPictureName, { licensed?: string; width: number; height: number }> = {
+  "strip-1": { width: 600, height: 400 },
+  "strip-2": { width: 600, height: 400 },
+  "strip-3": { width: 600, height: 400 },
+  "strip-4": { width: 600, height: 400 },
+  "portrait-1": { width: 360, height: 420 },
+  "portrait-2": { width: 360, height: 420 },
+  "portrait-3": { width: 360, height: 420 },
+  "portrait-4": { width: 360, height: 420 },
+};
+
+const referenceAboutPictures: Record<AboutPictureName, string> = {
+  "strip-1": "PyrgbIwjD0R8PqOfZt2t4AeYjLk.jpg",
+  "strip-2": "HWaOf3yfKX1yvbcqbwr5TcT3aN4.jpg",
+  "strip-3": "Yu52cuR8rXlt0dMZtOxc8V6PvMg.jpg",
+  "strip-4": "boDMy8yYOr2THDtpReC0JaqPR4.jpg",
+  "portrait-1": "8k7FcfFSjgocOslFu94p0ih1UY.png",
+  "portrait-2": "FnCj7jgTvcpKSt0CUVIqbyiS9o.png",
+  "portrait-3": "BbqpJjnldDFDulJFBarqs7wJpFk.png",
+  "portrait-4": "OrsgMbvM0AZiEvhgHFZUJM2g.png",
+};
+
+/** An About picture's URL, or undefined for its fallback. A licensed file always wins. */
+export function aboutPicture(name: AboutPictureName, useReference: boolean = useReferenceImages): string | undefined {
+  // The CDN's own scale-down parameter: the source files are several thousand pixels wide.
+  return aboutPictures[name].licensed ?? (useReference ? `${REFERENCE_BASE}${referenceAboutPictures[name]}?scale-down-to=1024` : undefined);
+}

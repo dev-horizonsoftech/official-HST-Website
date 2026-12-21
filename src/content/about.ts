@@ -24,7 +24,8 @@ export const about = {
     path: "/about",
   } satisfies PageMeta,
 
-  h1: "Horizon Softech: IT staffing and consulting",
+  /** 33 characters, the reference h1's length, so it sets on two lines at 1440 and 1905 (sponsor 2026-12-21). */
+  h1: "IT staffing for modern U.S. teams",
   lead: [
     "Horizon Softech is an IT staffing and consulting firm",
     { value: " in the United States", confirm: "C4: U.S. headquarters" },
@@ -63,42 +64,62 @@ export const about = {
     ] satisfies RichText,
   },
 
-  /** The two audiences, as two cells under the statement. */
-  audiences: [
-    {
-      label: "Employers",
-      title: "Hire IT talent",
-      body: "Send us the role, the location and the start date. We bring you candidates whose skills fit, on contract, contract-to-hire or direct hire. You interview and decide.",
-      links: [
-        { label: "Request talent", href: "/hire-talent/request-talent" },
-        { label: "How we work", href: "/hire-talent/how-we-work" },
-      ],
-    },
-    {
-      label: "IT professionals",
-      title: "Find an IT role",
-      body: "Search contract, contract-to-hire and direct-hire IT roles, or send us your resume. One short form, no account.",
-      links: [
-        { label: "Find jobs", href: "/jobs" },
-        { label: "Submit your resume", href: "/jobs/submit-resume" },
-      ],
-    },
-  ] satisfies { label: string; title: string; body: string; links: readonly Link[] }[],
+  /**
+   * The About page in the reference About page's design (sponsor 2026-12-19;
+   * .gstack/browse-reports/2026-12-19-armory-about/spec.md): light hero with the photo strip,
+   * the intro (`intro` above) over four dial cells, the mission grid, "work with us", then the
+   * client wall, FAQ and close. Every figure goes through the strict gate; no figure, rating,
+   * certification, name or title is invented.
+   */
+  strip: {
+    /** Accessible names of the strip's pause control. */
+    pause: { pause: "Pause photo motion", play: "Play photo motion" },
+  },
 
-  /** What we do: the engagement models as rows (engagementModels.ts); project work only once C17 is confirmed. */
-  whatWeDo: {
-    id: "what-we-do-title",
+  /** Four dial cells: the four hiring steps (hireTalent.ts `process.generic`), under a visually hidden h2. */
+  ways: {
+    id: "about-ways-title",
+    title: "How hiring with us works",
+  },
+
+  mission: {
+    id: "about-mission-title",
     label: "What we do",
-    title: "Three ways to hire IT professionals",
-    kind: "Staffing",
-    href: "/hire-talent/engagement-models",
-    project: {
-      title: "Project work",
-      kind: "Projects",
-      description: "Defined IT projects, scoped with you before work starts.",
-      href: "/solutions",
-      confirm: "C17: Horizon delivers project work today",
-    },
+    title: "Hiring that starts with the role",
+    lead: "We place IT professionals in contract, contract-to-hire and direct-hire roles with U.S. employers. Every search starts with the role you describe.",
+    /** Column 2: the client chips' label (sample marks, demo only, through clientWallEntries) and its text. */
+    clientsLabel: "Clients",
+    audiences: "Employers bring us the role. IT professionals bring us their skills.",
+    /** Column 2 figure: the founding year, only once company.ts confirms it. */
+    founded: { value: fromFact(company.foundingYear, (year) => String(year)), note: "The year Horizon Softech was founded." },
+    /** Column 3: the number of engagement models shown (engagementModels.ts), its text and bar label. */
+    modelsText: "Contract, contract-to-hire or direct hire. You choose how long you need the person.",
+    modelsBar: "Engagement models",
+    /** Column 4, night: the request line and the door. */
+    ctaText: "Tell us the role, the location and the start date.",
+    cta: { label: "Request talent", href: "/hire-talent/request-talent" } satisfies Link,
+    /** The long paragraph under the grid: only its confirmed sentences render (C8, C17). */
+    body: [
+      {
+        value:
+          "What has stayed the same is the job: understand the role properly, find someone who can do it, and be straight with both sides.",
+        confirm: "C8: company history; the founding year and any milestones come from the sponsor",
+      },
+    ] satisfies RichText,
+  },
+
+  /**
+   * "Work with us": the reference's team grid used as a hiring block. The portraits are sample
+   * imagery behind `useReferenceImages` (media.ts `aboutPictures`): decorative, no names, no
+   * titles, nothing that presents them as Horizon's staff.
+   */
+  workWithUs: {
+    id: "about-work-title",
+    label: "Work with us",
+    title: "Find your next IT role",
+    lead: "We recruit IT professionals for contract, contract-to-hire and direct-hire roles with U.S. employers.",
+    ctaText: "Search open roles, or send us your resume. One short form, no account.",
+    cta: { label: "Find jobs", href: "/jobs" } satisfies Link,
   },
 
   /** Section label of the facts block and the close band. */
